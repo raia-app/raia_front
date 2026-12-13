@@ -39,3 +39,50 @@ main {
 h2 {
   font-size: var(--font-size-title);
 }
+
+.workout-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--spacing-medium);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.workout-card {
+  padding: var(--spacing-medium);
+  border: var(--border-width-subtle) solid var(--color-border-default);
+  border-left: var(--border-width-indicator) solid var(--color-effort-moderate);
+  border-radius: var(--radius-medium);
+  background: var(--color-background-surface);
+}
+
+.workout-card[data-effort="light"] {
+  border-left-color: var(--color-effort-light);
+}
+
+.workout-card[data-effort="hard"] {
+  border-left-color: var(--color-effort-heavy);
+}
+
+.workout-card h3 {
+  margin: 0;
+  font-size: var(--font-size-text);
+}
+
+.workout-distance {
+  margin: var(--spacing-small) 0;
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-label);
+}
+
+.workout-details {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.workout-warning {
+  margin: var(--spacing-small) 0 0;
+  color: var(--color-feedback-error);
+  font-size: var(--font-size-label);
+}
