@@ -33,12 +33,96 @@
          dados da API. -->
     <main id="screen_home" class="wrap" hidden></main>
 
-    <!-- screen_04_log_workout. O formulário entra nos passos 7.3 e 7.4. -->
+    <!-- screen_04_log_workout, modo total (D2). Decisões A18: sem o
+         bloco calculado, piscina de 25 ou 50 m, e Salvar e Cancelar
+         levam ao Início. O comportamento fica no js/log_workout.js. -->
     <main id="screen_log_workout" class="wrap" hidden>
       <div class="title_block">
         <p class="label">Registrar treino</p>
         <h1 class="title_display">Como foi o treino?</h1>
       </div>
+
+      <form id="workout_form" class="card log_workout_card">
+        <div class="form_row">
+          <div class="form_field">
+            <label class="field_label" for="total_date">Data</label>
+            <input class="field" id="total_date" name="workout_date" type="date" required aria-describedby="total_date_hint">
+            <p class="muted field_hint" id="total_date_hint">Datas futuras ficam bloqueadas.</p>
+          </div>
+          <div class="form_field">
+            <label class="field_label" for="total_pool">Tamanho da piscina</label>
+            <select class="field" id="total_pool" name="pool_length_in_meters">
+              <option value="25">25 m</option>
+              <option value="50">50 m</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form_row">
+          <div class="form_field">
+            <label class="field_label" for="total_distance">Distância (m)</label>
+            <input class="field" id="total_distance" name="distance_in_meters" type="text" inputmode="numeric" pattern="[1-9][0-9]*" title="A distância em metros, como 1500" required aria-describedby="distance_callout">
+          </div>
+          <div class="form_field">
+            <label class="field_label" for="total_time">Tempo total</label>
+            <input class="field" id="total_time" name="duration" type="text" placeholder="hh:mm:ss" pattern="(\d{1,2}:)?[0-5]?\d:[0-5]\d" title="Minutos e segundos, como 45:32, ou com horas, como 1:05:20">
+          </div>
+        </div>
+
+        <div class="callout callout_attention" id="distance_callout" hidden>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          <p>
+            <strong id="distance_callout_title"></strong>
+            Quer corrigir a distância ou o tamanho da piscina?
+            <button type="button" class="link_button" id="fix_distance">Corrigir</button>
+            ·
+            <button type="button" class="link_button" id="keep_distance">Está certo, manter</button>
+          </p>
+        </div>
+
+        <div>
+          <span class="field_label" id="stroke_label">Estilo</span>
+          <div class="chip_group" role="group" aria-labelledby="stroke_label" id="stroke_selector">
+            <button type="button" class="chip chip_selected" aria-pressed="true" data-value="freestyle">Crawl</button>
+            <button type="button" class="chip" aria-pressed="false" data-value="backstroke">Costas</button>
+            <button type="button" class="chip" aria-pressed="false" data-value="breaststroke">Peito</button>
+            <button type="button" class="chip" aria-pressed="false" data-value="butterfly">Borboleta</button>
+            <button type="button" class="chip" aria-pressed="false" data-value="drill">Educativo</button>
+            <button type="button" class="chip" aria-pressed="false" data-value="mixed">Misto</button>
+          </div>
+        </div>
+
+        <div>
+          <span class="field_label" id="effort_label">Esforço do treino</span>
+          <div class="effort_selector" role="group" aria-labelledby="effort_label" id="effort_selector">
+            <button type="button" class="effort_option" aria-pressed="false" data-value="light">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>
+              <span>Leve</span>
+              <span class="effort_swatch effort_swatch_light"></span>
+            </button>
+            <button type="button" class="effort_option effort_option_selected" aria-pressed="true" data-value="moderate">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="10"/><line x1="8" x2="16" y1="15" y2="15"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>
+              <span>Moderado</span>
+              <span class="effort_swatch effort_swatch_moderate"></span>
+            </button>
+            <button type="button" class="effort_option" aria-pressed="false" data-value="hard">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>
+              <span>Pesado</span>
+              <span class="effort_swatch effort_swatch_heavy"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="callout callout_attention" id="form_error" role="alert" hidden>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          <p id="form_error_text"></p>
+        </div>
+
+        <div class="form_actions">
+          <button type="submit" class="button button_primary">Salvar treino</button>
+          <button type="button" class="button button_secondary" id="cancel_workout">Cancelar</button>
+        </div>
+      </form>
     </main>
 
     <!-- screen_05_calendar. O mês e o painel do dia entram no passo 7.5. -->
@@ -57,6 +141,7 @@
     <script src="js/format.js"></script>
     <script src="js/dom.js"></script>
     <script src="js/home.js"></script>
+    <script src="js/log_workout.js"></script>
     <script src="js/router.js"></script>
     <script src="js/app.js"></script>
   </body>

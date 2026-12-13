@@ -69,7 +69,28 @@ function previousMonthKey(key) {
 
 // O mês de hoje, no fuso do computador, como "2026-12".
 function currentMonthKey() {
+  return monthKey(todayIso());
+}
+
+// A data de hoje como "2026-12-13", no fuso do computador. O mês do
+// getMonth() começa em zero, por isso o + 1.
+function todayIso() {
   const now = new Date();
   const month = String(now.getMonth() + 1).padStart(2, "0");
-  return `${now.getFullYear()}-${month}`;
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
+// "45:32" vira 2732 segundos e "1:05:20" vira 3920. Vazio vira null:
+// o tempo é opcional (D1).
+function parseDuration(text) {
+  const trimmed = text.trim();
+  if (trimmed === "") {
+    return null;
+  }
+  let seconds = 0;
+  for (const part of trimmed.split(":")) {
+    seconds = seconds * 60 + Number(part);
+  }
+  return seconds;
 }
