@@ -79,3 +79,37 @@
 .skeleton_recent {
   min-height: 268px;
 }
+
+/* ---------- screen_04_log_workout ---------- */
+
+/* O card do modo total: coluna com 20 de distância. A largura máxima
+   é a de cada um dos dois cards do design, lado a lado na área de
+   1160: (1160 - 24) / 2. */
+.log_workout_card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing_roomy);
+  max-width: 568px;
+}
+
+/* Duas colunas de campos, que viram uma em telas estreitas. */
+.form_row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--spacing_medium);
+}
+
+.form_field {
+  flex: 1 1 180px;
+}
+
+.field_hint {
+  margin-top: var(--spacing_extra_small);
+}
+
+.form_actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing_compact);
+}

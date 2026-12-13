@@ -1,7 +1,8 @@
 /* Componentes da Raia, na ordem e com as classes do canvas de alta
    fidelidade (03_canvas_alta_fidelidade_v1). Cada valor usa um token de
    tokens.css. Onde o design não tem token, o valor é o do canvas e o
-   comentário diz isso. */
+   comentário diz isso. Só entram os componentes que o MVP usa; os
+   outros (metas, conquistas, perfil) entram com as suas telas. */
 
 /* ---------- Base ---------- */
 
@@ -334,6 +335,14 @@ a {
 
 /* ---------- chip (stroke_selector) ---------- */
 
+/* stroke_selector: uma fileira de chips que quebra linha, 8 de
+   distância. */
+.chip_group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing_small);
+}
+
 .chip {
   min-height: var(--size_touch_target);
   padding: 0 var(--spacing_roomy);
@@ -379,11 +388,29 @@ a {
   color: var(--color_text_inverse);
 }
 
+/* effort_selector: as 3 opções lado a lado, 8 de distância. */
+.effort_selector {
+  display: flex;
+  gap: var(--spacing_small);
+}
+
 /* A faixa de cor: 28 x 6 no Penpot, sem token. */
 .effort_swatch {
   width: 28px;
   height: 6px;
   border-radius: var(--radius_full);
+}
+
+.effort_swatch_light {
+  background: var(--color_effort_light);
+}
+
+.effort_swatch_moderate {
+  background: var(--color_effort_moderate);
+}
+
+.effort_swatch_heavy {
+  background: var(--color_effort_heavy);
 }
 
 /* ---------- tag_source ---------- */
@@ -458,7 +485,19 @@ a {
   background: var(--color_background_surface);
 }
 
-/* Conteúdo do callout de erro: a frase e o botão, em coluna. */
+/* Ação dentro de um callout com cara de link, como "Corrigir". É um
+   botão, porque faz uma ação na tela e não leva a outra página. */
+.link_button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color_text_link);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Conteúdo do callout de erro (A17): a frase e o botão, em coluna. */
 .callout_content {
   display: flex;
   flex-direction: column;
@@ -540,7 +579,7 @@ a {
 
 /* ---------- Telas estreitas ---------- */
 
-/* No Penpot não temos a versão mobile. Este ajuste vem do canvas. */
+/* O Penpot não desenhou a versão mobile. Este ajuste vem do canvas. */
 @media (max-width: 760px) {
   .app_header_inner,
   .wrap {

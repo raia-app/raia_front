@@ -20,3 +20,25 @@ async function listWorkouts() {
   const body = await response.json();
   return body.workouts;
 }
+
+// POST /workouts: registra um treino e devolve o treino guardado.
+// Nos erros, a mensagem que a pessoa vai ler: a da regra do domínio
+// (400), ou uma genérica quando o formato não passa (422) ou a API não
+// responde.
+async function createWorkout(workout) {
+  let response;
+  try {
+    response = await fetch(`${API_URL}/workouts`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(workout),
+    });
+  } catch (error) {
+    throw new Error("Não foi possível salvar o treino.");
+  }
+  const body = await response.json();
+  if (!response.ok) {
+    throw new Error(body.message ?? "Confira os dados do treino.");
+  }
+  return body;
+}
