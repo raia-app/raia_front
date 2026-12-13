@@ -1,0 +1,520 @@
+/* Componentes da Raia, na ordem e com as classes do canvas de alta
+   fidelidade (03_canvas_alta_fidelidade_v1). Cada valor usa um token de
+   tokens.css. Onde o design não tem token, o valor é o do canvas e o
+   comentário diz isso. Só entram os componentes que o MVP usa; os
+   outros (metas, conquistas, perfil) entram com as suas telas. */
+
+/* ---------- Base ---------- */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color_background_default);
+  color: var(--color_text_primary);
+  font-family: var(--font_family_text);
+  font-size: var(--font_size_text);
+  line-height: var(--font_line_height_text);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--color_text_link);
+}
+
+:focus-visible {
+  outline: var(--border_width_emphasis) solid var(--color_focus_ring);
+  outline-offset: 2px; /* valor do canvas, sem token */
+}
+
+/* ---------- Texto ---------- */
+
+/* Display: Unbounded 600, 36/40. Abertura das telas. */
+.title_display {
+  font-family: var(--font_family_display);
+  font-size: var(--font_size_display);
+  font-weight: var(--font_weight_display);
+  line-height: var(--font_line_height_display);
+  letter-spacing: var(--font_letter_spacing_display);
+}
+
+/* Título: Unbounded 600, 22/28. Seções e cards. */
+.title {
+  font-family: var(--font_family_display);
+  font-size: var(--font_size_title);
+  font-weight: var(--font_weight_display);
+  line-height: var(--font_line_height_title);
+}
+
+/* Rótulo: Archivo 700, 12, em maiúsculas e espaçado. */
+.label {
+  color: var(--color_text_secondary);
+  font-size: var(--font_size_label);
+  font-weight: var(--font_weight_label);
+  letter-spacing: var(--font_letter_spacing_label);
+  text-transform: uppercase;
+}
+
+/* Número: Archivo 800, com algarismos de largura igual (tabulares). */
+.number {
+  font-weight: var(--font_weight_number);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05; /* valor do canvas, sem token */
+}
+
+.number_large {
+  font-size: var(--font_size_number_large);
+}
+
+.number_medium {
+  font-size: var(--font_size_number_medium);
+}
+
+/* Unidade ao lado de um número grande, como "km" ou "/100 m". */
+.unit {
+  color: var(--color_text_secondary);
+  font-size: var(--font_size_lead);
+  font-weight: var(--font_weight_label);
+}
+
+/* Legenda: Archivo 400, 14/20, cor de apoio. */
+.muted {
+  color: var(--color_text_secondary);
+  font-size: var(--font_size_caption);
+  line-height: var(--font_line_height_caption);
+}
+
+/* ---------- Página ---------- */
+
+/* page_content: largura máxima de 1160, margens de 32 e 64 embaixo. */
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing_large);
+  max-width: var(--size_page_content_maximum_width);
+  margin: 0 auto;
+  padding: var(--spacing_extra_large) var(--spacing_extra_large)
+    var(--spacing_page_bottom);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing_medium);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing_medium);
+}
+
+.row_between {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing_medium);
+}
+
+/* ---------- app_header ---------- */
+
+.app_header {
+  background: var(--color_background_inverse);
+}
+
+.app_header_inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing_medium);
+  max-width: 1280px; /* largura das telas no Penpot, sem token */
+  margin: 0 auto;
+  padding: var(--spacing_compact) var(--spacing_wide);
+}
+
+/* logo_wordmark: símbolo e nome, 10 de distância. */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing_cozy);
+  color: var(--color_text_inverse);
+  text-decoration: none;
+}
+
+.brand_name {
+  font-family: var(--font_family_display);
+  font-size: var(--font_size_title);
+  font-weight: var(--font_weight_display);
+}
+
+.app_nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing_extra_small);
+  margin-right: auto;
+  margin-left: var(--spacing_medium);
+}
+
+/* nav_link: active = false e true. */
+.nav_link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size_touch_target);
+  padding: 0 var(--spacing_medium);
+  border-radius: var(--radius_medium);
+  color: var(--color_text_inverse_secondary);
+  font-size: var(--font_size_interface);
+  font-weight: var(--font_weight_label);
+  text-decoration: none;
+}
+
+.nav_link:hover {
+  color: var(--color_text_inverse);
+}
+
+.nav_link_active {
+  background: var(--color_background_inverse_raised);
+  color: var(--color_text_inverse);
+}
+
+/* ---------- button ---------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing_small);
+  min-height: var(--size_touch_target);
+  padding: 0 var(--spacing_large);
+  border: var(--border_width_default) solid transparent;
+  border-radius: var(--radius_medium);
+  font-family: var(--font_family_text);
+  font-size: var(--font_size_interface);
+  font-weight: var(--font_weight_label);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Estado hover: uma camada de Mar Profundo com opacidade de 7%. */
+.button:hover {
+  box-shadow: inset 0 0 0 100vmax
+    color-mix(
+      in srgb,
+      var(--color_palette_sea_deep) calc(var(--opacity_hover_overlay) * 100%),
+      transparent
+    );
+}
+
+.button_primary {
+  background: var(--color_brand_primary);
+  color: var(--color_text_on_brand);
+}
+
+.button_primary_inverse {
+  background: var(--color_brand_secondary);
+  color: var(--color_text_primary);
+}
+
+.button_secondary {
+  border-color: var(--color_border_strong);
+  background: var(--color_background_surface);
+  color: var(--color_text_primary);
+}
+
+.button_danger {
+  background: var(--color_feedback_error);
+  color: var(--color_text_on_brand);
+}
+
+/* size = compact. */
+.button_compact {
+  min-height: var(--size_control_height_compact);
+  padding: 0 var(--spacing_medium);
+}
+
+.button_block {
+  width: 100%;
+}
+
+/* ---------- card ---------- */
+
+.card {
+  padding: var(--spacing_large);
+  border-radius: var(--radius_large);
+  background: var(--color_background_surface);
+}
+
+.card_inverse {
+  padding: var(--spacing_large);
+  border-radius: var(--radius_large);
+  background: var(--color_background_inverse);
+  color: var(--color_text_inverse);
+}
+
+.card_note {
+  padding: var(--spacing_large);
+  border: var(--border_width_default) dashed var(--color_border_strong);
+  border-radius: var(--radius_large);
+  background: transparent;
+}
+
+/* ---------- field_label, field_text e field_select ---------- */
+
+.field_label {
+  display: block;
+  margin-bottom: var(--spacing_snug);
+  font-size: var(--font_size_interface);
+  font-weight: var(--font_weight_label);
+}
+
+.field {
+  width: 100%;
+  min-height: var(--size_control_height_regular);
+  padding: 0 var(--spacing_comfortable);
+  border: var(--border_width_default) solid var(--color_border_strong);
+  border-radius: var(--radius_medium);
+  background: var(--color_background_surface);
+  color: var(--color_text_primary);
+  font-family: inherit;
+  font-size: var(--font_size_text);
+}
+
+.field::placeholder {
+  color: var(--color_text_placeholder);
+}
+
+/* state = error. */
+.field_error {
+  border-color: var(--color_feedback_error);
+}
+
+/* ---------- segmented_control ---------- */
+
+.segmented {
+  display: flex;
+  gap: var(--spacing_extra_small);
+  padding: var(--spacing_extra_small);
+  border-radius: var(--radius_medium);
+  background: var(--color_background_muted);
+}
+
+.segmented_option {
+  flex: 1;
+  min-height: var(--size_touch_target);
+  padding: 0 var(--spacing_medium);
+  border: 0;
+  border-radius: var(--radius_small);
+  background: transparent;
+  color: var(--color_text_primary);
+  font-family: inherit;
+  font-size: var(--font_size_interface);
+  font-weight: var(--font_weight_label);
+  cursor: pointer;
+}
+
+.segmented_option_selected {
+  background: var(--color_background_inverse);
+  color: var(--color_text_inverse);
+}
+
+/* ---------- chip (stroke_selector) ---------- */
+
+.chip {
+  min-height: var(--size_touch_target);
+  padding: 0 var(--spacing_roomy);
+  border: var(--border_width_default) solid var(--color_border_strong);
+  border-radius: var(--radius_full);
+  background: var(--color_background_surface);
+  color: var(--color_text_primary);
+  font-family: inherit;
+  font-size: var(--font_size_interface);
+  font-weight: var(--font_weight_label);
+  cursor: pointer;
+}
+
+.chip_selected {
+  border-color: var(--color_background_inverse);
+  background: var(--color_background_inverse);
+  color: var(--color_text_inverse);
+}
+
+/* ---------- effort_option (effort_selector) ---------- */
+
+.effort_option {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing_snug);
+  min-height: var(--size_effort_option_minimum_height);
+  border: var(--border_width_default) solid var(--color_border_strong);
+  border-radius: var(--radius_medium);
+  background: var(--color_background_surface);
+  color: var(--color_text_primary);
+  font-family: inherit;
+  font-size: var(--font_size_interface);
+  font-weight: var(--font_weight_label);
+  cursor: pointer;
+}
+
+.effort_option_selected {
+  border-color: var(--color_background_inverse);
+  background: var(--color_background_inverse);
+  color: var(--color_text_inverse);
+}
+
+/* A faixa de cor: 28 x 6 no Penpot, sem token. */
+.effort_swatch {
+  width: 28px;
+  height: 6px;
+  border-radius: var(--radius_full);
+}
+
+/* ---------- tag_source ---------- */
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing_snug);
+  min-height: var(--size_tag_height);
+  padding: 0 var(--spacing_compact);
+  border-radius: var(--radius_full);
+  font-size: var(--font_size_small);
+  font-weight: var(--font_weight_label);
+  white-space: nowrap;
+}
+
+.tag_manual {
+  background: var(--color_background_muted);
+  color: var(--color_text_primary);
+}
+
+.tag_estimated {
+  border: var(--border_width_default) dashed var(--color_border_strong);
+  color: var(--color_text_secondary);
+}
+
+.tag_plain {
+  border: var(--border_width_default) solid var(--color_border_default);
+  color: var(--color_text_primary);
+}
+
+/* ---------- table ---------- */
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th {
+  padding: var(--spacing_cozy) var(--spacing_compact);
+  border-bottom: var(--border_width_default) solid
+    var(--color_border_default);
+  color: var(--color_text_secondary);
+  font-size: var(--font_size_label);
+  letter-spacing: var(--font_letter_spacing_label);
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.table td {
+  padding: var(--spacing_compact);
+  border-bottom: var(--border_width_subtle) solid var(--color_border_default);
+  font-size: var(--font_size_interface);
+}
+
+/* ---------- callout ---------- */
+
+.callout {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing_compact);
+  padding: var(--spacing_comfortable) var(--spacing_medium);
+  border-radius: var(--radius_medium);
+  background: var(--color_background_muted);
+  font-size: var(--font_size_interface);
+  line-height: var(--font_line_height_interface);
+}
+
+/* kind = attention. */
+.callout_attention {
+  border: var(--border_width_default) solid var(--color_background_inverse);
+  background: var(--color_background_surface);
+}
+
+/* ---------- calendar_day ---------- */
+
+.calendar_day {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: var(--size_calendar_day_minimum_height);
+  padding: var(--spacing_small) var(--spacing_cozy);
+  border: var(--border_width_default) solid var(--color_border_default);
+  border-radius: var(--radius_medium);
+  background: var(--color_background_surface);
+  color: var(--color_text_primary);
+  font-family: inherit;
+  font-size: var(--font_size_caption);
+  font-weight: var(--font_weight_label);
+  text-align: left;
+  text-decoration: none;
+}
+
+.calendar_day:hover {
+  border-color: var(--color_border_strong);
+}
+
+.day_light {
+  border-color: var(--color_effort_light);
+  background: var(--color_effort_light);
+}
+
+.day_moderate {
+  border-color: var(--color_effort_moderate);
+  background: var(--color_effort_moderate);
+  color: var(--color_text_on_brand);
+}
+
+.day_heavy {
+  border-color: var(--color_effort_heavy);
+  background: var(--color_effort_heavy);
+  color: var(--color_text_inverse);
+}
+
+.day_future {
+  opacity: var(--opacity_future_day);
+}
+
+.day_selected {
+  outline: var(--border_width_emphasis) solid var(--color_focus_ring);
+  outline-offset: 2px; /* valor do canvas, sem token */
+}
+
+/* ---------- Telas estreitas ---------- */
+
+/* O Penpot não desenhou a versão mobile. Este ajuste vem do canvas. */
+@media (max-width: 760px) {
+  .app_header_inner,
+  .wrap {
+    padding-right: var(--spacing_roomy);
+    padding-left: var(--spacing_roomy);
+  }
+
+  .app_nav {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+  }
+}
