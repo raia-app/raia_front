@@ -1,8 +1,7 @@
 /* Componentes da Raia, na ordem e com as classes do canvas de alta
    fidelidade (03_canvas_alta_fidelidade_v1). Cada valor usa um token de
    tokens.css. Onde o design não tem token, o valor é o do canvas e o
-   comentário diz isso. Só entram os componentes que o MVP usa; os
-   outros (metas, conquistas, perfil) entram com as suas telas. */
+   comentário diz isso. */
 
 /* ---------- Base ---------- */
 
@@ -459,6 +458,37 @@ a {
   background: var(--color_background_surface);
 }
 
+/* Conteúdo do callout de erro: a frase e o botão, em coluna. */
+.callout_content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing_compact);
+}
+
+/* ---------- skeleton_block e skeleton_card ---------- */
+
+/* Marcador de carregamento: fundo muted e cantos medium. */
+.skeleton_block {
+  border-radius: var(--radius_medium);
+  background: var(--color_background_muted);
+}
+
+/* shape = line: 16 de altura no Penpot, sem token. */
+.skeleton_line {
+  height: 16px;
+}
+
+/* Um card com três linhas de skeleton, 12 de distância. */
+.skeleton_card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing_compact);
+  padding: var(--spacing_large);
+  border-radius: var(--radius_large);
+  background: var(--color_background_surface);
+}
+
 /* ---------- calendar_day ---------- */
 
 .calendar_day {
@@ -510,7 +540,7 @@ a {
 
 /* ---------- Telas estreitas ---------- */
 
-/* O Penpot não desenhou a versão mobile. Este ajuste vem do canvas. */
+/* No Penpot não temos a versão mobile. Este ajuste vem do canvas. */
 @media (max-width: 760px) {
   .app_header_inner,
   .wrap {

@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700;800&family=Unbounded:wght@600&display=swap">
     <link rel="stylesheet" href="css/tokens.css">
     <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/screens.css">
   </head>
   <body>
     <!-- app_header, como no canvas. No MVP, o menu mostra só as telas que
@@ -28,12 +29,13 @@
       </div>
     </header>
 
-    <!-- screen_03_home. O conteúdo entra no passo 7.2. -->
+    <!-- screen_03_home. O conteúdo é montado pelo js/home.js com os
+         dados da API. -->
     <main id="screen_home" class="wrap" hidden></main>
 
     <!-- screen_04_log_workout. O formulário entra nos passos 7.3 e 7.4. -->
     <main id="screen_log_workout" class="wrap" hidden>
-      <div class="stack" style="gap: var(--spacing_small)">
+      <div class="title_block">
         <p class="label">Registrar treino</p>
         <h1 class="title_display">Como foi o treino?</h1>
       </div>
@@ -41,12 +43,20 @@
 
     <!-- screen_05_calendar. O mês e o painel do dia entram no passo 7.5. -->
     <main id="screen_calendar" class="wrap" hidden>
-      <div class="stack" style="gap: var(--spacing_small)">
+      <div class="title_block">
         <p class="label">Calendário</p>
         <h1 class="title_display">Cada dia conta</h1>
       </div>
     </main>
 
+    <!-- Aviso de API fora do ar (A17), mostrado no lugar de qualquer
+         tela. O conteúdo é montado pelo js/app.js. -->
+    <main id="screen_unavailable" class="wrap" hidden></main>
+
+    <script src="js/api.js"></script>
+    <script src="js/format.js"></script>
+    <script src="js/dom.js"></script>
+    <script src="js/home.js"></script>
     <script src="js/router.js"></script>
     <script src="js/app.js"></script>
   </body>
