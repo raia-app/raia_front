@@ -1,0 +1,41 @@
+/* Estilos da página. Usa só os tokens de tokens.css, nunca um valor
+   solto. */
+body {
+  margin: 0;
+  background: var(--color-background-default);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-text);
+  font-size: var(--font-size-text);
+  line-height: var(--font-line-height-text);
+}
+
+h1,
+h2 {
+  font-family: var(--font-family-display);
+  font-weight: var(--font-weight-display);
+}
+
+header {
+  padding: var(--spacing-large);
+  background: var(--color-background-inverse);
+  color: var(--color-text-inverse);
+}
+
+header h1 {
+  margin: 0;
+  font-size: var(--font-size-display);
+}
+
+header p {
+  margin: var(--spacing-small) 0 0;
+}
+
+main {
+  max-width: var(--size-page-content-maximum-width);
+  margin: 0 auto;
+  padding: var(--spacing-large);
+}
+
+h2 {
+  font-size: var(--font-size-title);
+}

@@ -1,0 +1,56 @@
+/* Tokens da Raia, copiados do Penpot (raia_tokens.json e
+   raia_tokens_additions.json). Os nomes são os mesmos, com hífen
+   no lugar do sublinhado. */
+:root {
+  /* Paleta: as cores puras. */
+  --color-palette-sea-deep: #0a2540;
+  --color-palette-foam: #f4f8fb;
+  --color-palette-white: #ffffff;
+  --color-palette-raia-blue: #2672cc;
+  --color-palette-water-light: #8fd0ea;
+  --color-palette-slate: #3d5a78;
+  --color-palette-mist: #dce5ec;
+  --color-palette-steel: #7c8fa3;
+  --color-palette-forest-green: #1e7f5c;
+  --color-palette-brick-red: #c0392b;
+
+  /* Papéis: para que cada cor serve. A página só usa estes. */
+  --color-brand-primary: var(--color-palette-raia-blue);
+  --color-background-default: var(--color-palette-foam);
+  --color-background-surface: var(--color-palette-white);
+  --color-background-inverse: var(--color-palette-sea-deep);
+  --color-text-primary: var(--color-palette-sea-deep);
+  --color-text-secondary: var(--color-palette-slate);
+  --color-text-inverse: var(--color-palette-foam);
+  --color-text-on-brand: var(--color-palette-white);
+  --color-border-default: var(--color-palette-mist);
+  --color-border-strong: var(--color-palette-steel);
+  --color-focus-ring: var(--color-palette-raia-blue);
+  --color-feedback-success: var(--color-palette-forest-green);
+  --color-feedback-error: var(--color-palette-brick-red);
+  --color-effort-light: var(--color-palette-water-light);
+  --color-effort-moderate: var(--color-palette-raia-blue);
+  --color-effort-heavy: var(--color-palette-sea-deep);
+
+  /* Tipografia. */
+  --font-family-display: "Unbounded", system-ui, sans-serif;
+  --font-family-text: "Archivo", system-ui, sans-serif;
+  --font-weight-display: 600;
+  --font-weight-text: 400;
+  --font-weight-label: 700;
+  --font-size-display: 36px;
+  --font-size-title: 22px;
+  --font-size-text: 16px;
+  --font-size-label: 12px;
+  --font-line-height-text: 1.5;
+
+  /* Espaços, cantos, bordas e tamanhos. */
+  --spacing-small: 8px;
+  --spacing-medium: 16px;
+  --spacing-large: 24px;
+  --spacing-extra-large: 32px;
+  --radius-medium: 12px;
+  --border-width-subtle: 1px;
+  --size-control-height-regular: 48px;
+  --size-page-content-maximum-width: 1160px;
+}
