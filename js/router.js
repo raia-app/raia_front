@@ -15,13 +15,27 @@ const ROUTES = {
 // Sem # ou com um # desconhecido, abre o Início.
 const DEFAULT_ROUTE = "#inicio";
 
+// A tela mostrada no lugar de qualquer outra quando a API está fora
+// do ar (A17).
+const UNAVAILABLE_SCREEN_ID = "screen_unavailable";
+
+// O endereço da tela atual, já tratado.
+function currentRoute() {
+  return ROUTES[location.hash] ? location.hash : DEFAULT_ROUTE;
+}
+
+// Mostra só a tela de id informado e esconde todas as outras.
+function showOnly(screenId) {
+  const screenIds = Object.values(ROUTES).map((screen) => screen.screenId);
+  for (const id of [...screenIds, UNAVAILABLE_SCREEN_ID]) {
+    document.getElementById(id).hidden = id !== screenId;
+  }
+}
+
 // Mostra a tela do endereço atual e marca o item ativo do menu.
 function showCurrentScreen() {
-  const route = ROUTES[location.hash] ? location.hash : DEFAULT_ROUTE;
-
-  for (const [hash, screen] of Object.entries(ROUTES)) {
-    document.getElementById(screen.screenId).hidden = hash !== route;
-  }
+  const route = currentRoute();
+  showOnly(ROUTES[route].screenId);
 
   for (const link of document.querySelectorAll(".nav_link")) {
     const isActive = link.getAttribute("href") === route;
@@ -37,4 +51,8 @@ function showCurrentScreen() {
   window.scrollTo(0, 0);
 }
 
-window.addEventListener("hashchange", showCurrentScreen);
+// Troca a tela atual pelo aviso de API fora do ar. O menu continua
+// marcando a tela que a pessoa pediu.
+function showUnavailableScreen() {
+  showOnly(UNAVAILABLE_SCREEN_ID);
+}

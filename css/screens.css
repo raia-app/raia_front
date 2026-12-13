@@ -1,0 +1,81 @@
+/* Arranjo de cada tela. No canvas de alta fidelidade, esse arranjo
+   estava em estilos soltos dentro do HTML; aqui ele vira classes, com
+   tokens. Os componentes ficam em components.css. */
+
+/* ---------- Comum às telas ---------- */
+
+/* Bloco de título: rótulo, título display e texto, 8 de distância. */
+.title_block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing_small);
+}
+
+/* Cabeçalho de um card: título à esquerda e link à direita. */
+.card_header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing_medium);
+  margin-bottom: var(--spacing_compact);
+}
+
+/* ---------- screen_03_home ---------- */
+
+/* heading_row: título à esquerda e ação à direita, alinhados embaixo. */
+.heading_row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--spacing_medium);
+}
+
+/* Texto 18/26 da mensagem do mês. */
+.lead_text {
+  font-size: var(--font_size_lead);
+  line-height: 26px; /* 18/26 no design, sem token de altura de linha */
+}
+
+.metrics_row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--spacing_medium);
+}
+
+/* metric_card: um card em coluna, com no mínimo 240 de largura. */
+.metric_card {
+  display: flex;
+  flex: 1 1 240px;
+  flex-direction: column;
+  gap: var(--spacing_small);
+}
+
+/* workout_row: linha com borda em cima e 14 de espaço vertical. */
+.workout_row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing_medium);
+  padding: var(--spacing_comfortable) 0;
+  border-top: var(--border_width_subtle) solid var(--color_border_default);
+}
+
+.empty_state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing_medium);
+}
+
+/* screen_03_loading: as alturas dos cards de verdade (152 e 268). */
+.skeleton_metric {
+  min-height: 152px;
+}
+
+.skeleton_recent {
+  min-height: 268px;
+}
