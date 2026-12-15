@@ -113,3 +113,32 @@
   flex-wrap: wrap;
   gap: var(--spacing_compact);
 }
+
+/* Os campos de cada modo (total e por séries). O fieldset agrupa e
+   desliga os campos de uma vez; aqui ele perde a moldura que o
+   navegador desenha e segue o espaçamento de 20 do card. */
+.mode_fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing_roomy);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* "Séries", as set_row e o botão "Adicionar série", 12 de distância. */
+.set_group,
+.set_list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing_compact);
+}
+
+.set_group_label {
+  margin: 0;
+}
+
+.set_add_button {
+  align-self: flex-start;
+}
