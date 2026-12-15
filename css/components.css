@@ -1,8 +1,8 @@
-/* Componentes da Raia, na ordem e com as classes do canvas de alta
-   fidelidade (03_canvas_alta_fidelidade_v1). Cada valor usa um token de
-   tokens.css. Onde o design não tem token, o valor é o do canvas e o
-   comentário diz isso. Só entram os componentes que o MVP usa; os
-   outros (metas, conquistas, perfil) entram com as suas telas. */
+/* Componentes da Raia, com os nomes do design system. Cada valor usa
+   um token de tokens.css; onde não há token, o comentário diz isso.
+   Nos grupos de opções e nos dias do calendário, a escolhida é a que
+   tem aria-pressed="true": o estado fica num lugar só, o mesmo que o
+   leitor de tela anuncia. */
 
 /* ---------- Base ---------- */
 
@@ -38,7 +38,18 @@ a {
 
 :focus-visible {
   outline: var(--border_width_emphasis) solid var(--color_focus_ring);
-  outline-offset: 2px; /* valor do canvas, sem token */
+  outline-offset: 2px; /* sem token */
+}
+
+/* Ícone Lucide: traço de 2, pontas arredondadas, na cor do texto. O
+   tamanho vem dos atributos width e height de cada ícone. */
+.icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* ---------- Texto ---------- */
@@ -73,18 +84,14 @@ a {
 .number {
   font-weight: var(--font_weight_number);
   font-variant-numeric: tabular-nums;
-  line-height: 1.05; /* valor do canvas, sem token */
+  line-height: 1.05; /* sem token */
 }
 
 .number_large {
   font-size: var(--font_size_number_large);
 }
 
-.number_medium {
-  font-size: var(--font_size_number_medium);
-}
-
-/* Unidade ao lado de um número grande, como "km" ou "/100 m". */
+/* Unidade ao lado de um número grande, como "km". */
 .unit {
   color: var(--color_text_secondary);
   font-size: var(--font_size_lead);
@@ -100,7 +107,8 @@ a {
 
 /* ---------- Página ---------- */
 
-/* page_content: largura máxima de 1160, margens de 32 e 64 embaixo. */
+/* A área de conteúdo de cada tela: largura máxima, margens e 24 entre
+   os blocos. */
 .wrap {
   display: flex;
   flex-direction: column;
@@ -109,19 +117,6 @@ a {
   margin: 0 auto;
   padding: var(--spacing_extra_large) var(--spacing_extra_large)
     var(--spacing_page_bottom);
-}
-
-.stack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing_medium);
-}
-
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing_medium);
 }
 
 .row_between {
@@ -143,18 +138,22 @@ a {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing_medium);
-  max-width: 1280px; /* largura das telas no Penpot, sem token */
+  max-width: 1280px; /* largura das telas, sem token */
   margin: 0 auto;
   padding: var(--spacing_compact) var(--spacing_wide);
 }
 
-/* logo_wordmark: símbolo e nome, 10 de distância. */
+/* A marca: o símbolo e o nome, 10 de distância. */
 .brand {
   display: flex;
   align-items: center;
   gap: var(--spacing_cozy);
   color: var(--color_text_inverse);
   text-decoration: none;
+}
+
+.brand_symbol {
+  flex: none;
 }
 
 .brand_name {
@@ -171,7 +170,7 @@ a {
   margin-left: var(--spacing_medium);
 }
 
-/* nav_link: active = false e true. */
+/* Item do menu. O da tela aberta ganha fundo e texto claro. */
 .nav_link {
   display: inline-flex;
   align-items: center;
@@ -204,21 +203,29 @@ a {
   padding: 0 var(--spacing_large);
   border: var(--border_width_default) solid transparent;
   border-radius: var(--radius_medium);
-  font-family: var(--font_family_text);
+  font-family: inherit;
   font-size: var(--font_size_interface);
   font-weight: var(--font_weight_label);
   text-decoration: none;
   cursor: pointer;
 }
 
-/* Estado hover: uma camada de Mar Profundo com opacidade de 7%. */
+/* Estado hover: uma camada da cor escura do app, quase transparente,
+   escurece o botão. */
 .button:hover {
   box-shadow: inset 0 0 0 100vmax
     color-mix(
       in srgb,
-      var(--color_palette_sea_deep) calc(var(--opacity_hover_overlay) * 100%),
+      var(--color_background_inverse)
+        calc(var(--opacity_hover_overlay) * 100%),
       transparent
     );
+}
+
+/* Enquanto um pedido à API não termina, o botão fica desligado, para
+   não enviar duas vezes. */
+.button:disabled {
+  cursor: progress;
 }
 
 .button_primary {
@@ -242,7 +249,7 @@ a {
   color: var(--color_text_on_brand);
 }
 
-/* size = compact. */
+/* Botão compacto, mais baixo. */
 .button_compact {
   min-height: var(--size_control_height_compact);
   padding: 0 var(--spacing_medium);
@@ -252,26 +259,30 @@ a {
   width: 100%;
 }
 
+/* Botão só com ícone: um quadrado do tamanho do alvo de toque. */
+.button_icon {
+  width: var(--size_touch_target);
+  padding: 0;
+}
+
+/* Ação com cara de link, como "Corrigir". É um botão, porque faz uma
+   ação na tela e não leva a outra página. */
+.link_button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color_text_link);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* ---------- card ---------- */
 
 .card {
   padding: var(--spacing_large);
   border-radius: var(--radius_large);
   background: var(--color_background_surface);
-}
-
-.card_inverse {
-  padding: var(--spacing_large);
-  border-radius: var(--radius_large);
-  background: var(--color_background_inverse);
-  color: var(--color_text_inverse);
-}
-
-.card_note {
-  padding: var(--spacing_large);
-  border: var(--border_width_default) dashed var(--color_border_strong);
-  border-radius: var(--radius_large);
-  background: transparent;
 }
 
 /* ---------- field_label, field_text e field_select ---------- */
@@ -299,11 +310,6 @@ a {
   color: var(--color_text_placeholder);
 }
 
-/* state = error. */
-.field_error {
-  border-color: var(--color_feedback_error);
-}
-
 /* ---------- segmented_control ---------- */
 
 .segmented {
@@ -328,45 +334,14 @@ a {
   cursor: pointer;
 }
 
-.segmented_option_selected {
+.segmented_option[aria-pressed="true"] {
   background: var(--color_background_inverse);
   color: var(--color_text_inverse);
 }
 
-/* ---------- set_row ---------- */
+/* ---------- stroke_selector e chip ---------- */
 
-/* Uma série do modo por séries: Estilo, Distância, Tempo e o botão de
-   remover, alinhados por baixo. Os rótulos são menores, 13/700. */
-.set_row {
-  display: grid;
-  grid-template-columns:
-    minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr)
-    var(--size_touch_target);
-  gap: var(--spacing_small);
-  align-items: end;
-}
-
-.set_row .field_label {
-  font-size: var(--font_size_small);
-}
-
-/* ---------- button só com ícone ---------- */
-
-/* Quadrado do tamanho do alvo de toque, como as setas do calendário. */
-.button_icon {
-  width: var(--size_touch_target);
-  padding: 0;
-}
-
-/* Na set_row, o botão fica na altura dos campos, para alinhar com eles. */
-.set_row .button_icon {
-  min-height: var(--size_control_height_regular);
-}
-
-/* ---------- chip (stroke_selector) ---------- */
-
-/* stroke_selector: uma fileira de chips que quebra linha, 8 de
-   distância. */
+/* Uma fileira de chips que quebra linha, 8 de distância. */
 .chip_group {
   display: flex;
   flex-wrap: wrap;
@@ -386,13 +361,19 @@ a {
   cursor: pointer;
 }
 
-.chip_selected {
+.chip[aria-pressed="true"] {
   border-color: var(--color_background_inverse);
   background: var(--color_background_inverse);
   color: var(--color_text_inverse);
 }
 
-/* ---------- effort_option (effort_selector) ---------- */
+/* ---------- effort_selector e effort_option ---------- */
+
+/* As 3 opções lado a lado, 8 de distância. */
+.effort_selector {
+  display: flex;
+  gap: var(--spacing_small);
+}
 
 .effort_option {
   display: flex;
@@ -412,19 +393,13 @@ a {
   cursor: pointer;
 }
 
-.effort_option_selected {
+.effort_option[aria-pressed="true"] {
   border-color: var(--color_background_inverse);
   background: var(--color_background_inverse);
   color: var(--color_text_inverse);
 }
 
-/* effort_selector: as 3 opções lado a lado, 8 de distância. */
-.effort_selector {
-  display: flex;
-  gap: var(--spacing_small);
-}
-
-/* A faixa de cor: 28 x 6 no Penpot, sem token. */
+/* A faixa de cor do esforço: 28 x 6, sem token. */
 .effort_swatch {
   width: 28px;
   height: 6px;
@@ -441,6 +416,28 @@ a {
 
 .effort_swatch_heavy {
   background: var(--color_effort_heavy);
+}
+
+/* ---------- set_row ---------- */
+
+/* Uma série do modo por séries: Estilo, Distância, Tempo e o botão de
+   remover, alinhados por baixo. Os rótulos são menores, 13/700. */
+.set_row {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr)
+    var(--size_touch_target);
+  gap: var(--spacing_small);
+  align-items: end;
+}
+
+.set_row .field_label {
+  font-size: var(--font_size_small);
+}
+
+/* O botão de remover fica na altura dos campos, para alinhar com eles. */
+.set_row .button_icon {
+  min-height: var(--size_control_height_regular);
 }
 
 /* ---------- tag_source ---------- */
@@ -462,38 +459,9 @@ a {
   color: var(--color_text_primary);
 }
 
-.tag_estimated {
-  border: var(--border_width_default) dashed var(--color_border_strong);
-  color: var(--color_text_secondary);
-}
-
 .tag_plain {
   border: var(--border_width_default) solid var(--color_border_default);
   color: var(--color_text_primary);
-}
-
-/* ---------- table ---------- */
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.table th {
-  padding: var(--spacing_cozy) var(--spacing_compact);
-  border-bottom: var(--border_width_default) solid
-    var(--color_border_default);
-  color: var(--color_text_secondary);
-  font-size: var(--font_size_label);
-  letter-spacing: var(--font_letter_spacing_label);
-  text-align: left;
-  text-transform: uppercase;
-}
-
-.table td {
-  padding: var(--spacing_compact);
-  border-bottom: var(--border_width_subtle) solid var(--color_border_default);
-  font-size: var(--font_size_interface);
 }
 
 /* ---------- callout ---------- */
@@ -509,25 +477,13 @@ a {
   line-height: var(--font_line_height_interface);
 }
 
-/* kind = attention. */
+/* Callout de atenção: fundo claro e borda escura. */
 .callout_attention {
   border: var(--border_width_default) solid var(--color_background_inverse);
   background: var(--color_background_surface);
 }
 
-/* Ação dentro de um callout com cara de link, como "Corrigir". É um
-   botão, porque faz uma ação na tela e não leva a outra página. */
-.link_button {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color_text_link);
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-/* Conteúdo do callout de erro (A17): a frase e o botão, em coluna. */
+/* Conteúdo de um callout com ação: a frase e o botão, em coluna. */
 .callout_content {
   display: flex;
   flex-direction: column;
@@ -543,7 +499,7 @@ a {
   background: var(--color_background_muted);
 }
 
-/* shape = line: 16 de altura no Penpot, sem token. */
+/* Uma linha de skeleton: 16 de altura, sem token. */
 .skeleton_line {
   height: 16px;
 }
@@ -560,6 +516,8 @@ a {
 
 /* ---------- calendar_day ---------- */
 
+/* Um dia da grade do mês: o número em cima e, nos dias treinados, a
+   palavra do esforço embaixo. */
 .calendar_day {
   display: flex;
   flex-direction: column;
@@ -574,17 +532,15 @@ a {
   font-size: var(--font_size_caption);
   font-weight: var(--font_weight_label);
   text-align: left;
-  text-decoration: none;
   cursor: pointer;
-}
-
-/* A palavra do esforço, embaixo do número do dia: 12 no Penpot. */
-.calendar_day_effort {
-  font-size: var(--font_size_label);
 }
 
 .calendar_day:hover {
   border-color: var(--color_border_strong);
+}
+
+.calendar_day_effort {
+  font-size: var(--font_size_label);
 }
 
 .day_light {
@@ -604,25 +560,27 @@ a {
   color: var(--color_text_inverse);
 }
 
-/* kind = future: sem fundo e apagado, sem ação. */
-.day_future {
+/* Dia futuro: um botão desligado, sem fundo e apagado, porque não se
+   registra treino no futuro. */
+.calendar_day:disabled {
   background: transparent;
   opacity: var(--opacity_future_day);
   cursor: default;
 }
 
-.day_future:hover {
+.calendar_day:disabled:hover {
   border-color: var(--color_border_default);
 }
 
-.day_selected {
+/* O dia escolhido ganha o anel de foco. */
+.calendar_day[aria-pressed="true"] {
   outline: var(--border_width_emphasis) solid var(--color_focus_ring);
-  outline-offset: 2px; /* valor do canvas, sem token */
+  outline-offset: 2px; /* sem token */
 }
 
 /* ---------- Telas estreitas ---------- */
 
-/* O Penpot não desenhou a versão mobile. Este ajuste vem do canvas. */
+/* Em telas estreitas, menos margem e o menu numa linha própria. */
 @media (max-width: 760px) {
   .app_header_inner,
   .wrap {

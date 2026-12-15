@@ -1,21 +1,23 @@
-// Tela Início (screen_03_home), no recorte do MVP (decisões A14 e A16):
-// o título com a mensagem do mês, as métricas Treinos e Distância e os
-// Treinos recentes. Sequência, Seu fio, Marcos, Metas ativas e o Ritmo
-// na piscina entram depois da entrega da PUC.
+// Tela Início: o título com a mensagem do mês, as métricas Treinos e
+// Distância e os Treinos recentes.
+
+const homeScreen = document.getElementById("screen_home");
 
 const RECENT_WORKOUTS_LIMIT = 4;
 
 // Busca os treinos e monta a tela, mostrando o carregamento antes e o
-// aviso de erro se a busca falhar (A17). Se a API está no ar é
-// conferido antes, pelo app.js.
+// aviso de erro se a busca falhar. Se a API está no ar é conferido
+// antes, pelo app.js.
 async function loadHome() {
-  const screen = document.getElementById("screen_home");
-  screen.replaceChildren(createHomeLoading());
+  homeScreen.setAttribute("aria-busy", "true");
+  homeScreen.replaceChildren(...createHomeLoading());
   try {
     const workouts = await listWorkouts();
-    screen.replaceChildren(...createHome(workouts));
-  } catch (error) {
-    screen.replaceChildren(createLoadErrorCallout(loadHome));
+    homeScreen.replaceChildren(...createHome(workouts));
+  } catch {
+    homeScreen.replaceChildren(createLoadErrorCallout(loadHome));
+  } finally {
+    homeScreen.removeAttribute("aria-busy");
   }
 }
 
@@ -27,7 +29,7 @@ function createHome(workouts) {
   if (workouts.length === 0) {
     return [heading, createEmptyState()];
   }
-  const lastMonth = previousMonthKey(thisMonth);
+  const lastMonth = shiftMonth(thisMonth, -1);
   return [
     heading,
     createMetrics(
@@ -39,7 +41,7 @@ function createHome(workouts) {
   ];
 }
 
-// ---------- Cálculos de exibição (só contagem e soma, A16) ----------
+// ---------- Cálculos de exibição (só contagem e soma) ----------
 
 // Os treinos de um mês, como "2026-12".
 function workoutsOfMonth(workouts, key) {
@@ -48,23 +50,19 @@ function workoutsOfMonth(workouts, key) {
 
 // A soma das distâncias que a API já calculou para cada treino.
 function totalDistance(workouts) {
-  let meters = 0;
-  for (const workout of workouts) {
-    meters += workout.total_distance_in_meters;
-  }
-  return meters;
+  return workouts.reduce(
+    (meters, workout) => meters + workout.total_distance_in_meters,
+    0,
+  );
 }
 
 // O tempo das séries que têm tempo: as mesmas que a API usa para o
-// ritmo (D6).
+// ritmo.
 function timedSeconds(workout) {
-  let seconds = 0;
-  for (const workoutSet of workout.sets) {
-    if (workoutSet.duration_in_seconds !== null) {
-      seconds += workoutSet.duration_in_seconds;
-    }
-  }
-  return seconds;
+  return workout.sets.reduce(
+    (seconds, workoutSet) => seconds + (workoutSet.duration_in_seconds ?? 0),
+    0,
+  );
 }
 
 // Os treinos mais recentes primeiro: pela data e, no mesmo dia, pelo
@@ -80,7 +78,7 @@ function mostRecent(workouts, limit) {
 
 // ---------- Blocos da tela ----------
 
-// Rótulo do mês, "Seu mês na água", a mensagem e o botão.
+// O rótulo do mês, "Seu mês na água", a mensagem e o botão.
 function createHeading(key, count) {
   const row = createElement("div", "heading_row");
   const titleBlock = createElement("div", "title_block");
@@ -89,15 +87,22 @@ function createHeading(key, count) {
     createElement("h1", "title_display", "Seu mês na água"),
     createElement("p", "lead_text", monthMessage(count)),
   );
-  const action = createElement("a", "button button_primary");
-  action.href = "#registrar";
-  action.append(createIcon("plus", 18), "Registrar treino");
-  row.append(titleBlock, action);
+  row.append(titleBlock, createRegisterLink());
   return row;
 }
 
-// O texto do design, com o singular certo; sem treinos no mês, a
-// frase aprovada no 7.2.
+// O botão Registrar treino, no título e no estado vazio.
+function createRegisterLink() {
+  return createButtonLink(
+    "button button_primary",
+    "#registrar",
+    createIcon("plus", 18),
+    "Registrar treino",
+  );
+}
+
+// A mensagem do mês, com o singular certo, e uma frase própria para o
+// mês sem treinos.
 function monthMessage(count) {
   if (count === 0) {
     return "Ainda não há treinos este mês.";
@@ -127,7 +132,7 @@ function createMetrics(thisMonth, lastMonth, lastMonthKey) {
   return row;
 }
 
-// metric_card: rótulo, número com unidade e nota.
+// Um card de métrica: rótulo, número com a unidade e uma nota.
 function createMetricCard(label, value, unit, note) {
   const card = createElement("section", "card metric_card");
   const valueLine = createElement("p");
@@ -143,7 +148,7 @@ function createMetricCard(label, value, unit, note) {
   return card;
 }
 
-// O card "Treinos recentes", com até 4 workout_row.
+// O card "Treinos recentes", com até 4 linhas de treino.
 function createRecentWorkouts(workouts) {
   const card = createElement("section", "card");
   const header = createElement("div", "card_header");
@@ -157,20 +162,15 @@ function createRecentWorkouts(workouts) {
   return card;
 }
 
-// workout_row: título, subtítulo e a etiqueta de origem.
+// Uma linha de treino: título, subtítulo e a etiqueta de origem.
 function createWorkoutRow(workout) {
   const row = createElement("div", "workout_row");
   const text = createElement("div");
   text.append(
-    createElement(
-      "strong",
-      "",
-      `Piscina ${workout.pool_length_in_meters} m · ` +
-        `${formatNumber(workout.total_distance_in_meters)} m`,
-    ),
+    createElement("strong", "", formatPoolAndDistance(workout)),
     createElement("p", "muted", workoutSubtitle(workout)),
   );
-  row.append(text, createElement("span", "tag tag_manual", "Manual"));
+  row.append(text, createSourceTag());
   return row;
 }
 
@@ -186,8 +186,7 @@ function workoutSubtitle(workout) {
   );
 }
 
-// Estado vazio, a partir da nota "ESTADO VAZIO · USUÁRIO NOVO" do
-// design, sem a parte do .fit (A14).
+// Estado vazio, para quem ainda não registrou nenhum treino.
 function createEmptyState() {
   const card = createElement("section", "card empty_state");
   const text = createElement("p");
@@ -196,32 +195,27 @@ function createEmptyState() {
     " Cada treino que você registrar vira uma conta no seu fio. " +
       "Não precisa de relógio: registre o primeiro treino.",
   );
-  const action = createElement("a", "button button_primary");
-  action.href = "#registrar";
-  action.append(createIcon("plus", 18), "Registrar treino");
-  card.append(text, action);
+  card.append(text, createRegisterLink());
   return card;
 }
 
-// screen_03_loading: o mesmo arranjo, com skeleton_block no lugar do
-// conteúdo. As larguras e alturas são as do Penpot.
+// Carregamento: os mesmos blocos da tela, com skeleton no lugar do
+// conteúdo. Eles ficam direto na tela, como os de verdade, para os
+// espaços entre os blocos serem os mesmos.
 function createHomeLoading() {
-  const loading = createElement("div", "stack home_loading");
-  loading.setAttribute("aria-busy", "true");
-  loading.setAttribute("aria-label", "Carregando o resumo do mês");
-
   const heading = createElement("div", "title_block");
-  for (const width of [160, 420, 360]) {
-    const line = createElement("div", "skeleton_block skeleton_line");
-    line.style.width = `${width}px`;
-    heading.append(line);
+  for (const widthClass of [
+    "skeleton_label",
+    "skeleton_title",
+    "skeleton_text",
+  ]) {
+    heading.append(
+      createElement("div", `skeleton_block skeleton_line ${widthClass}`),
+    );
   }
-
   const metrics = createElement("div", "metrics_row");
   for (let index = 0; index < 2; index += 1) {
     metrics.append(createSkeletonCard("metric_card skeleton_metric"));
   }
-
-  loading.append(heading, metrics, createSkeletonCard("skeleton_recent"));
-  return loading;
+  return [heading, metrics, createSkeletonCard("skeleton_recent")];
 }

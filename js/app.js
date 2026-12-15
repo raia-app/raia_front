@@ -1,12 +1,12 @@
 // Ponto de partida. A cada troca de tela: mostra a tela, confere se a
 // API está no ar (GET /health) e prepara a tela. Com a API fora do ar,
-// qualquer tela dá lugar ao aviso "Tentar de novo" (A17).
+// qualquer tela dá lugar ao aviso "Tentar de novo".
 
 async function openCurrentScreen() {
   showCurrentScreen();
   try {
     await checkHealth();
-  } catch (error) {
+  } catch {
     document
       .getElementById(UNAVAILABLE_SCREEN_ID)
       .replaceChildren(createLoadErrorCallout(openCurrentScreen));

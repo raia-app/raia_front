@@ -1,8 +1,7 @@
-/* Tokens da Raia: os 117 tokens do arquivo Raia MVP1 no Penpot,
-   gerados de raia_tokens.json (77) e raia_tokens_additions.json (40).
-   Os nomes são exatamente os do Penpot. Cada comentário é a
-   descrição do token no design system. Não edite à mão: se um token
-   mudar, ele muda primeiro no Penpot. */
+/* Tokens da Raia: as cores, fontes, tamanhos, espaços e cantos do
+   design system, em variáveis CSS. Os nomes são os mesmos do design
+   system, e cada comentário é a descrição do token. Um token muda
+   primeiro no design system, e depois aqui. */
 
 :root {
   /* ---------- Cores da paleta: os valores puros. ---------- */
@@ -26,16 +25,9 @@
      backgrounds, and the beads of the thread. */
   --color_palette_water_light: #8fd0ea;
 
-  /* Silver (Prata). Reached milestones and achievements. */
-  --color_palette_silver: #c7d1da;
-
   /* Brand extension. Raised dark blue for the active menu item and the
      avatar on the dark background. */
   --color_palette_sea_raised: #12385f;
-
-  /* Brand extension. Subtle line and border on the dark background, such
-     as the thread line. */
-  --color_palette_sea_line: #2a5683;
 
   /* Brand extension. Supporting text on light backgrounds. */
   --color_palette_slate: #3d5a78;
@@ -52,9 +44,6 @@
   /* Brand extension. Link blue with enough contrast on light backgrounds. */
   --color_palette_link_blue: #1c5db0;
 
-  /* Brand extension. Green used for confirmations. */
-  --color_palette_forest_green: #1e7f5c;
-
   /* Brand extension. Red used for errors and destructive actions. */
   --color_palette_brick_red: #c0392b;
 
@@ -62,7 +51,8 @@
      on white. */
   --color_palette_placeholder_gray: #5f7387;
 
-  /* ---------- Cores com papel: para que cada cor serve. As telas usam estas. ---------- */
+  /* ---------- Cores com papel: para que cada cor serve. ---------- */
+  /* As telas usam estas, e não as cores da paleta direto. */
 
   /* Main action color on light backgrounds, such as the Save workout
      button. */
@@ -113,9 +103,6 @@
   /* Border of text fields, chips and secondary buttons. */
   --color_border_strong: var(--color_palette_steel);
 
-  /* Subtle borders and lines on dark backgrounds. */
-  --color_border_inverse: var(--color_palette_sea_line);
-
   /* Keyboard focus outline on any interactive element. */
   --color_focus_ring: var(--color_palette_raia_blue);
 
@@ -130,24 +117,6 @@
   /* Heavy effort in the calendar and charts. The darkest of the three
      effort levels. */
   --color_effort_heavy: var(--color_palette_sea_deep);
-
-  /* Fill of a goal progress bar. */
-  --color_goal_progress: var(--color_palette_raia_blue);
-
-  /* Track of a goal progress bar. */
-  --color_goal_track: var(--color_palette_mist);
-
-  /* Achievement or milestone already reached. */
-  --color_achievement_unlocked: var(--color_palette_silver);
-
-  /* Milestone in progress. */
-  --color_achievement_in_progress: var(--color_palette_water_light);
-
-  /* Locked milestone. */
-  --color_achievement_locked: var(--color_palette_mist);
-
-  /* Confirmation messages. */
-  --color_feedback_success: var(--color_palette_forest_green);
 
   /* Error messages and destructive actions, such as deleting the account. */
   --color_feedback_error: var(--color_palette_brick_red);
@@ -166,9 +135,6 @@
 
   /* Weight of title text (Unbounded SemiBold). */
   --font_weight_display: 600;
-
-  /* Weight of reading and interface text (Archivo regular). */
-  --font_weight_text: 400;
 
   /* Weight of labels and buttons (Archivo bold). */
   --font_weight_label: 700;
@@ -189,17 +155,8 @@
   /* Size of uppercase labels with letter spacing. */
   --font_size_label: 12px;
 
-  /* Smallest size of highlighted numbers, such as the pace in lists. */
-  --font_size_number_small: 20px;
-
-  /* Medium size of highlighted numbers, such as calculated values. */
-  --font_size_number_medium: 28px;
-
   /* Large size of numbers, such as the totals in the summary. */
   --font_size_number_large: 44px;
-
-  /* Largest size of numbers, for opening highlights. */
-  --font_size_number_extra_large: 56px;
 
   /* Line height of opening titles: 40 px for a 36 px font. */
   --font_line_height_display: 1.11;
@@ -226,14 +183,8 @@
   /* Size of tags, month labels on the thread and other small labels. */
   --font_size_small: 13px;
 
-  /* Size of titles inside lists of cards, such as achievement titles. */
-  --font_size_subtitle: 17px;
-
   /* Size of lead text and of units next to large numbers. */
   --font_size_lead: 18px;
-
-  /* Size of the Raia wordmark on the signup panel. */
-  --font_size_brand_large: 30px;
 
   /* Line height of multi-line interface text: 22 px for a 15 px font. */
   --font_line_height_interface: 1.47;
@@ -259,9 +210,6 @@
   /* Gap between sections and side margin of the screens. */
   --spacing_extra_large: 32px;
 
-  /* Largest gap, for breathing room on opening screens. */
-  --spacing_huge: 48px;
-
   /* Tight gap, between a label and its field or inside small tags. */
   --spacing_snug: 6px;
 
@@ -282,14 +230,8 @@
      rows. */
   --spacing_comfortable: 14px;
 
-  /* Vertical padding of the upload dropzone. */
-  --spacing_spacious: 36px;
-
   /* Bottom padding of the page content on every internal screen. */
   --spacing_page_bottom: 64px;
-
-  /* Side padding of the brand panel on the signup screen. */
-  --spacing_brand_panel_side: 56px;
 
   /* ---------- Cantos arredondados. ---------- */
 
@@ -321,16 +263,10 @@
      the goal circle. */
   --border_width_emphasis: 3px;
 
-  /* Thickness of the selected tab indicator. */
-  --border_width_indicator: 4px;
-
   /* ---------- Tamanhos. ---------- */
 
   /* Minimum size of any button, field or clickable area. */
   --size_touch_target: 44px;
-
-  /* Default icon size, on a 24 px grid with a 2 px stroke. */
-  --size_icon_default: 24px;
 
   /* Height of text fields and select fields. */
   --size_control_height_regular: 48px;
@@ -341,51 +277,14 @@
   /* Height of source tags. */
   --size_tag_height: 28px;
 
-  /* Height of a goal progress bar. */
-  --size_progress_track_height: 12px;
-
-  /* Height of a bar in a horizontal bar chart. */
-  --size_bar_track_height: 14px;
-
-  /* Width and height of the checkbox box. */
-  --size_checkbox: 22px;
-
-  /* Diameter of the regular achievement medal. */
-  --size_medal_regular: 56px;
-
-  /* Diameter of the small achievement medal. */
-  --size_medal_small: 40px;
-
-  /* Diameter of the large avatar on profile and onboarding screens. */
-  --size_avatar_large: 72px;
-
   /* Minimum height of a day cell in the calendar. */
   --size_calendar_day_minimum_height: 76px;
 
   /* Minimum height of an effort option. */
   --size_effort_option_minimum_height: 88px;
 
-  /* Height of the area that centers each bead of the thread. */
-  --size_thread_bead_area: 32px;
-
-  /* Diameter of the hollow goal circle at the end of the thread. */
-  --size_thread_meta_circle: 26px;
-
-  /* Diameter of a completed step dot in a stepper. */
-  --size_stepper_dot_done: 20px;
-
-  /* Diameter of the next step dot in a stepper. */
-  --size_stepper_dot_next: 26px;
-
-  /* Size of the achievements seal. */
-  --size_seal: 132px;
-
   /* Maximum width of the page content on every internal screen. */
   --size_page_content_maximum_width: 1160px;
-
-  /* Width and height of a day cell in the compact calendar used for
-     quarter and year views. */
-  --size_calendar_day_mini: 28px;
 
   /* ---------- Opacidades. ---------- */
 

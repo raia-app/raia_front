@@ -1,12 +1,12 @@
-// Tela Calendário (screen_05_calendar), só na visão de mês (A19): a
-// grade do mês, com a cor do esforço em cada dia treinado, e o painel
-// do dia escolhido, com Editar e Excluir. Ao abrir, o dia escolhido é
-// hoje, ou o dia que vier no endereço (#calendario/2026-12-10).
+// Tela Calendário, na visão de mês: a grade do mês, com a cor do
+// esforço em cada dia treinado, e o painel do dia escolhido, com Editar
+// e Excluir. Ao abrir, o dia escolhido é hoje, ou o dia que vier no
+// endereço (#calendario/2026-12-10).
 
 const calendarContent = document.getElementById("calendar_content");
 
 // A ordem dos esforços, do mais leve ao mais pesado. Em dias com mais
-// de um treino, vale o esforço mais alto (screen_05).
+// de um treino, vale o esforço mais alto.
 const EFFORT_ORDER = ["light", "moderate", "hard"];
 
 // A classe de cor de cada esforço no calendar_day.
@@ -18,24 +18,25 @@ const DAY_CLASSES = {
 
 const WEEKDAY_NAMES = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
 
-// O estado da tela: os treinos da API, o mês mostrado, o dia escolhido
-// e o treino esperando a confirmação de exclusão.
-let calendarWorkouts = [];
+// O estado da tela: os treinos da API, agrupados por dia, o mês
+// mostrado, o dia escolhido e o treino esperando a confirmação de
+// exclusão.
+let workoutsByDate = new Map();
 let shownMonth = currentMonthKey();
 let selectedDate = todayIso();
 let workoutToDelete = null;
 
 // Busca os treinos (GET /workouts) e monta a tela, com o carregamento
-// antes e o aviso de erro se a busca falhar (A17).
+// antes e o aviso de erro se a busca falhar.
 async function loadCalendar(date) {
   selectedDate = isPastOrToday(date) ? date : todayIso();
   shownMonth = monthKey(selectedDate);
   workoutToDelete = null;
   calendarContent.replaceChildren(createSkeletonCard("skeleton_recent"));
   try {
-    calendarWorkouts = await listWorkouts();
+    workoutsByDate = groupByDate(await listWorkouts());
     renderCalendar();
-  } catch (error) {
+  } catch {
     calendarContent.replaceChildren(
       createLoadErrorCallout(() => loadCalendar(selectedDate)),
     );
@@ -56,11 +57,24 @@ function renderCalendar() {
 
 // ---------- Cálculos ----------
 
-// Os treinos de um dia, na ordem em que foram registrados.
+// Agrupa os treinos por data, uma vez só, e deixa os de cada dia na
+// ordem em que foram registrados.
+function groupByDate(workouts) {
+  const groups = new Map();
+  for (const workout of workouts) {
+    const day = groups.get(workout.workout_date) ?? [];
+    day.push(workout);
+    groups.set(workout.workout_date, day);
+  }
+  for (const day of groups.values()) {
+    day.sort((first, second) => first.workout_id - second.workout_id);
+  }
+  return groups;
+}
+
+// Os treinos de um dia; uma lista vazia quando não há nenhum.
 function workoutsOfDay(date) {
-  return calendarWorkouts
-    .filter((workout) => workout.workout_date === date)
-    .sort((first, second) => first.workout_id - second.workout_id);
+  return workoutsByDate.get(date) ?? [];
 }
 
 // O esforço mais alto entre os treinos do dia, ou null sem treino.
@@ -76,7 +90,7 @@ function strongestEffort(workouts) {
 }
 
 // O estilo do treino: o da série, quando todas são do mesmo estilo; ou
-// Misto, quando os estilos variam, como no painel do dia do design.
+// Misto, quando os estilos variam.
 function workoutStroke(workout) {
   const strokes = new Set(workout.sets.map((workoutSet) => workoutSet.stroke));
   return strokes.size === 1 ? [...strokes][0] : "mixed";
@@ -85,9 +99,7 @@ function workoutStroke(workout) {
 // "Piscina 25 m · 1.500 m · 28:00". Com várias séries, o fim é
 // "3 séries"; sem tempo, "sem tempo informado", como no Início.
 function workoutSummary(workout) {
-  const start =
-    `Piscina ${workout.pool_length_in_meters} m · ` +
-    `${formatNumber(workout.total_distance_in_meters)} m · `;
+  const start = `${formatPoolAndDistance(workout)} · `;
   if (workout.sets.length > 1) {
     return `${start}${workout.sets.length} séries`;
   }
@@ -110,62 +122,59 @@ function createMonthCard() {
 function createMonthHeader() {
   const header = createElement("div", "row_between calendar_month_header");
   header.append(
-    createMonthButton("chevron_left", "Mês anterior", previousMonthKey),
+    createMonthButton("chevron_left", "Mês anterior", -1),
     createElement("h2", "title", formatMonthTitle(shownMonth)),
-    createMonthButton("chevron_right", "Próximo mês", nextMonthKey),
+    createMonthButton("chevron_right", "Próximo mês", 1),
   );
   return header;
 }
 
-// Um botão só com ícone, que troca o mês mostrado. O dia escolhido
-// continua o mesmo, no painel ao lado.
-function createMonthButton(iconName, label, changeMonth) {
-  const button = createElement("button", "button button_secondary button_icon");
-  button.type = "button";
+// Um botão só com ícone, que anda um mês para trás (-1) ou para a
+// frente (1). O dia escolhido continua o mesmo, no painel ao lado.
+function createMonthButton(iconName, label, months) {
+  const button = createButton(
+    "button button_secondary button_icon",
+    () => {
+      shownMonth = shiftMonth(shownMonth, months);
+      renderCalendar();
+      calendarContent.querySelector(`[aria-label="${label}"]`).focus();
+    },
+    createIcon(iconName, 18),
+  );
   button.setAttribute("aria-label", label);
-  button.append(createIcon(iconName, 18));
-  button.addEventListener("click", () => {
-    shownMonth = changeMonth(shownMonth);
-    renderCalendar();
-    calendarContent.querySelector(`[aria-label="${label}"]`).focus();
-  });
   return button;
 }
 
 // A grade de 7 colunas: os nomes dos dias, as casas vazias antes do
-// dia 1 (a semana começa na segunda, D7) e os dias do mês.
+// dia 1 (a semana começa na segunda) e os dias do mês.
 function createMonthGrid() {
   const grid = createElement("div", "calendar_grid");
   for (const name of WEEKDAY_NAMES) {
     grid.append(createElement("span", "label calendar_weekday", name));
   }
-  const [year, month] = shownMonth.split("-").map(Number);
-  // getDay() conta do domingo (0); aqui a conta começa na segunda.
-  const blanks = (new Date(year, month - 1, 1).getDay() + 6) % 7;
+  const blanks = weekdaysBeforeFirstDay(shownMonth);
   for (let index = 0; index < blanks; index += 1) {
     grid.append(createElement("span"));
   }
-  const daysInMonth = new Date(year, month, 0).getDate();
-  for (let day = 1; day <= daysInMonth; day += 1) {
-    grid.append(createDay(isoDateOf(year, month, day), day));
+  const days = daysInMonth(shownMonth);
+  for (let day = 1; day <= days; day += 1) {
+    grid.append(createDay(dateInMonth(shownMonth, day), day));
   }
   return grid;
 }
 
-// Um calendar_day. Dias futuros só aparecem apagados, sem ação (D8).
-// Os outros são botões que escolhem o dia; os treinados levam a cor e
-// a palavra do esforço mais alto.
+// Um calendar_day: um botão que escolhe o dia. Os dias treinados levam
+// a cor e a palavra do esforço mais alto. Os dias futuros ficam
+// desligados, porque não se registra treino no futuro.
 function createDay(date, day) {
+  const button = createButton("calendar_day", () => selectDay(date));
+  button.append(createElement("span", "", String(day)));
   if (date > todayIso()) {
-    const future = createElement("span", "calendar_day day_future");
-    future.setAttribute("aria-label", `Dia ${day}, no futuro`);
-    future.append(createElement("span", "", String(day)));
-    return future;
+    button.disabled = true;
+    button.setAttribute("aria-label", `Dia ${day}, no futuro`);
+    return button;
   }
   const effort = strongestEffort(workoutsOfDay(date));
-  const button = createElement("button", "calendar_day");
-  button.type = "button";
-  button.append(createElement("span", "", String(day)));
   if (effort === null) {
     button.setAttribute("aria-label", `Dia ${day}, sem treino`);
   } else {
@@ -174,10 +183,7 @@ function createDay(date, day) {
     button.setAttribute("aria-label", `Dia ${day}, treino ${effortName}`);
     button.append(createElement("span", "calendar_day_effort", effortName));
   }
-  const isSelected = date === selectedDate;
-  button.classList.toggle("day_selected", isSelected);
-  button.setAttribute("aria-pressed", String(isSelected));
-  button.addEventListener("click", () => selectDay(date));
+  button.setAttribute("aria-pressed", String(date === selectedDate));
   return button;
 }
 
@@ -188,7 +194,7 @@ function selectDay(date) {
   workoutToDelete = null;
   history.replaceState(null, "", `#calendario/${date}`);
   renderCalendar();
-  calendarContent.querySelector(".day_selected").focus();
+  calendarContent.querySelector('.calendar_day[aria-pressed="true"]').focus();
 }
 
 // A legenda das cores, com a regra dos dias com mais de um treino.
@@ -232,15 +238,16 @@ function createDayPanel() {
   if (workouts.length === 0) {
     card.append(createElement("p", "", "Nenhum treino neste dia"));
   }
-  const add = createElement("a", "button button_primary button_block");
-  add.href = `#registrar/${selectedDate}`;
-  add.append(
-    createIcon("plus", 18),
-    workouts.length === 0
-      ? "Registrar treino neste dia"
-      : "Adicionar outro treino neste dia",
+  card.append(
+    createButtonLink(
+      "button button_primary button_block",
+      `#registrar/${selectedDate}`,
+      createIcon("plus", 18),
+      workouts.length === 0
+        ? "Registrar treino neste dia"
+        : "Adicionar outro treino neste dia",
+    ),
   );
-  card.append(add);
   return card;
 }
 
@@ -249,26 +256,31 @@ function createWorkoutBox(workout) {
   const box = createElement("div", "calendar_workout");
   const tags = createElement("div", "calendar_workout_tags");
   tags.append(
-    createElement("span", "tag tag_plain", STROKE_NAMES[workoutStroke(workout)]),
+    createElement(
+      "span",
+      "tag tag_plain",
+      STROKE_NAMES[workoutStroke(workout)],
+    ),
     createElement("span", "tag tag_plain", EFFORT_NAMES[workout.effort]),
-    createElement("span", "tag tag_manual", "Manual"),
+    createSourceTag(),
   );
   const summary = createElement("p");
   summary.append(createElement("strong", "", workoutSummary(workout)));
-
-  const edit = createElement("a", "button button_secondary button_compact");
-  edit.href = `#editar/${workout.workout_id}`;
-  edit.append(createIcon("pencil", 16), "Editar");
-  const remove = createElement(
-    "button",
-    "button button_secondary button_compact",
-  );
-  remove.type = "button";
-  remove.append(createIcon("trash", 16), "Excluir");
-  remove.addEventListener("click", () => askToDelete(workout));
   const actions = createElement("div", "calendar_workout_actions");
-  actions.append(edit, remove);
-
+  actions.append(
+    createButtonLink(
+      "button button_secondary button_compact",
+      `#editar/${workout.workout_id}`,
+      createIcon("pencil", 16),
+      "Editar",
+    ),
+    createButton(
+      "button button_secondary button_compact",
+      () => askToDelete(workout),
+      createIcon("trash", 16),
+      "Excluir",
+    ),
+  );
   box.append(tags, summary, actions);
   return box;
 }
@@ -280,29 +292,27 @@ function createWorkoutBox(workout) {
 function askToDelete(workout) {
   workoutToDelete = workout;
   renderCalendar();
-  calendarContent.querySelector("#cancel_delete").focus();
+  document.getElementById("cancel_delete").focus();
 }
 
-// O card de confirmação, sem a frase das conquistas, que ainda não
-// existem no MVP (A19).
+// O card de confirmação, com Excluir e Cancelar.
 function createDeleteConfirmation() {
   const card = createElement("section", "card delete_confirmation");
   card.setAttribute("role", "alertdialog");
   card.setAttribute("aria-labelledby", "delete_title");
   const title = createElement("h3", "delete_title", "Excluir este treino?");
   title.id = "delete_title";
-  const confirm = createElement("button", "button button_danger", "Excluir");
-  confirm.type = "button";
-  confirm.addEventListener("click", confirmDelete);
-  const cancel = createElement("button", "button button_secondary", "Cancelar");
-  cancel.type = "button";
+  const cancel = createButton(
+    "button button_secondary",
+    cancelDelete,
+    "Cancelar",
+  );
   cancel.id = "cancel_delete";
-  cancel.addEventListener("click", () => {
-    workoutToDelete = null;
-    renderCalendar();
-  });
   const actions = createElement("div", "calendar_workout_actions");
-  actions.append(confirm, cancel);
+  actions.append(
+    createButton("button button_danger", confirmDelete, "Excluir"),
+    cancel,
+  );
   card.append(
     createElement("p", "label", "Confirmação ao excluir"),
     title,
@@ -311,17 +321,38 @@ function createDeleteConfirmation() {
   return card;
 }
 
-// Exclui (DELETE /workouts/{id}) e busca a lista de novo. Se falhar,
-// o card de confirmação mostra a mensagem.
-async function confirmDelete() {
+// "Cancelar": fecha a confirmação sem apagar nada.
+function cancelDelete() {
+  workoutToDelete = null;
+  renderCalendar();
+}
+
+// Exclui (DELETE /workouts/{id}) e carrega o calendário de novo, no
+// mesmo dia. Enquanto o pedido não termina, os botões ficam
+// desligados, para um segundo clique não pedir a exclusão duas vezes.
+// Se a exclusão falhar, o card de confirmação mostra a mensagem.
+async function confirmDelete(event) {
+  const buttons = event.currentTarget.parentElement.querySelectorAll("button");
+  for (const button of buttons) {
+    button.disabled = true;
+  }
   try {
     await deleteWorkout(workoutToDelete.workout_id);
-    workoutToDelete = null;
-    calendarWorkouts = await listWorkouts();
-    renderCalendar();
   } catch (error) {
-    const card = calendarContent.querySelector(".delete_confirmation");
-    card.querySelector(".delete_error")?.remove();
-    card.append(createElement("p", "field_error delete_error", error.message));
+    showDeleteError(error.message);
+    for (const button of buttons) {
+      button.disabled = false;
+    }
+    return;
   }
+  loadCalendar(selectedDate);
+}
+
+// Mostra a mensagem de erro dentro do card de confirmação.
+function showDeleteError(message) {
+  document.getElementById("delete_error")?.remove();
+  const error = createElement("p", "", message);
+  error.id = "delete_error";
+  error.setAttribute("role", "alert");
+  document.getElementById("delete_title").parentElement.append(error);
 }
