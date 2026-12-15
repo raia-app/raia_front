@@ -142,3 +142,121 @@
 .set_add_button {
   align-self: flex-start;
 }
+
+/* ---------- screen_05_calendar ---------- */
+
+/* O card do mês à esquerda (flex 2, mínimo 560) e o painel à direita
+   (flex 1, mínimo 340), alinhados no topo, 24 de distância. */
+.calendar_layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--spacing_large);
+}
+
+.calendar_month {
+  display: flex;
+  flex: 2 1 560px;
+  flex-direction: column;
+  gap: var(--spacing_roomy);
+  min-width: 0;
+}
+
+.calendar_aside {
+  display: flex;
+  flex: 1 1 340px;
+  flex-direction: column;
+  gap: var(--spacing_medium);
+}
+
+/* As setas ficam sempre na mesma linha do título do mês. */
+.calendar_month_header {
+  flex-wrap: nowrap;
+}
+
+/* A grade: 7 colunas iguais, 8 de distância. */
+.calendar_grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--spacing_small);
+}
+
+.calendar_weekday {
+  text-align: center;
+}
+
+/* Legenda: texto 14, itens a 20 de distância. */
+.calendar_legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing_roomy);
+  font-size: var(--font_size_caption);
+}
+
+.calendar_legend_item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing_small);
+}
+
+/* A amostra de cor: 16 x 16, cantos de 4. Reusa as classes de cor do
+   calendar_day. */
+.calendar_legend_swatch {
+  width: 16px; /* 16 no Penpot, sem token */
+  height: 16px;
+  border-radius: var(--radius_extra_small);
+}
+
+/* O card do dia: coluna, 16 de distância. */
+.calendar_day_panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing_medium);
+}
+
+/* A caixa de um treino: borda default, cantos medium, 16 de espaço
+   interno e 10 entre as partes. */
+.calendar_workout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing_cozy);
+  padding: var(--spacing_medium);
+  border: var(--border_width_default) solid var(--color_border_default);
+  border-radius: var(--radius_medium);
+}
+
+.calendar_workout_tags,
+.calendar_workout_actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing_small);
+}
+
+/* Confirmação ao excluir: card com borda Mar Profundo, 12 entre as
+   partes. */
+.delete_confirmation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing_compact);
+  border: var(--border_width_default) solid var(--color_background_inverse);
+}
+
+/* Título 18/24 no Penpot. */
+.delete_title {
+  font-family: var(--font_family_display);
+  font-size: var(--font_size_lead);
+  font-weight: var(--font_weight_display);
+  line-height: 24px; /* 24 no Penpot, sem token de altura de linha */
+}
+
+/* ---------- Telas estreitas ---------- */
+
+/* O Penpot não desenhou o calendário no celular. Ali, o dia fica
+   estreito demais para a palavra do esforço: ela some da vista, e a
+   cor do dia e o aria-label continuam dizendo o esforço. */
+@media (max-width: 760px) {
+  .calendar_day_effort {
+    display: none;
+  }
+}

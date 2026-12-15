@@ -179,11 +179,15 @@
     </main>
 
     <!-- screen_05_calendar. O mês e o painel do dia entram no passo 7.5. -->
+    <!-- screen_05_calendar, só na visão de mês (A19). A grade e o painel
+         do dia são montados pelo js/calendar.js, dentro de
+         calendar_content. -->
     <main id="screen_calendar" class="wrap" hidden>
       <div class="title_block">
         <p class="label">Calendário</p>
         <h1 class="title_display">Cada dia conta</h1>
       </div>
+      <div id="calendar_content"></div>
     </main>
 
     <!-- Aviso de API fora do ar (A17), mostrado no lugar de qualquer
@@ -195,6 +199,7 @@
     <script src="js/dom.js"></script>
     <script src="js/home.js"></script>
     <script src="js/log_workout.js"></script>
+    <script src="js/calendar.js"></script>
     <script src="js/router.js"></script>
     <script src="js/app.js"></script>
   </body>

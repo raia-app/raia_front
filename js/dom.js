@@ -18,6 +18,13 @@ function createElement(tagName, className, text) {
 // por isso pode entrar como HTML.
 const ICON_PATHS = {
   plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  pencil:
+    '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+  trash:
+    '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>' +
+    '<path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+  chevron_left: '<path d="m15 18-6-6 6-6"/>',
+  chevron_right: '<path d="m9 18 6-6-6-6"/>',
   alert_triangle:
     '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16' +
     'a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
@@ -39,6 +46,16 @@ function createIcon(name, size) {
   icon.style.flex = "none";
   icon.innerHTML = ICON_PATHS[name];
   return icon;
+}
+
+// skeleton_card: um card com três linhas de skeleton, no lugar do
+// conteúdo enquanto ele carrega. Usado no Início e no Calendário.
+function createSkeletonCard(extraClass) {
+  const card = createElement("div", `skeleton_card ${extraClass}`);
+  for (let index = 0; index < 3; index += 1) {
+    card.append(createElement("div", "skeleton_block skeleton_line"));
+  }
+  return card;
 }
 
 // Aviso de erro ao carregar (A17): callout attention com o ícone

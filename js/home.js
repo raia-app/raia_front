@@ -225,12 +225,3 @@ function createHomeLoading() {
   loading.append(heading, metrics, createSkeletonCard("skeleton_recent"));
   return loading;
 }
-
-// skeleton_card: um card com três linhas de skeleton.
-function createSkeletonCard(extraClass) {
-  const card = createElement("div", `skeleton_card ${extraClass}`);
-  for (let index = 0; index < 3; index += 1) {
-    card.append(createElement("div", "skeleton_block skeleton_line"));
-  }
-  return card;
-}

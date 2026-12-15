@@ -14,10 +14,15 @@ async function openCurrentScreen() {
     return;
   }
   const route = currentRoute();
+  const parameter = routeParameter();
   if (route === "#inicio") {
     loadHome();
   } else if (route === "#registrar") {
-    openLogWorkout();
+    openLogWorkout(parameter);
+  } else if (route === "#editar") {
+    openEditWorkout(Number(parameter));
+  } else if (route === "#calendario") {
+    loadCalendar(parameter);
   }
 }
 

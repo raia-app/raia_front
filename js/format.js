@@ -6,6 +6,18 @@ const MONTH_NAMES = [
   "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
 ];
 
+// Os nomes de cada estilo e de cada esforço, como a API os devolve.
+const STROKE_NAMES = {
+  freestyle: "Crawl",
+  backstroke: "Costas",
+  breaststroke: "Peito",
+  butterfly: "Borboleta",
+  drill: "Educativo",
+  mixed: "Misto",
+};
+
+const EFFORT_NAMES = { light: "Leve", moderate: "Moderado", hard: "Pesado" };
+
 // 2000 vira "2.000".
 function formatNumber(value) {
   return value.toLocaleString("pt-BR");
@@ -58,6 +70,33 @@ function formatMonthName(key) {
   return MONTH_NAMES[Number(key.split("-")[1]) - 1];
 }
 
+// "2026-12" vira "Dezembro de 2026", com maiúscula, como no título do
+// calendário.
+function formatMonthTitle(key) {
+  const month = formatMonth(key);
+  return month[0].toUpperCase() + month.slice(1);
+}
+
+// "2026-12-13" vira "13 de dezembro".
+function formatDayAndMonth(isoDate) {
+  const [, month, day] = isoDate.split("-").map(Number);
+  return `${day} de ${MONTH_NAMES[month - 1]}`;
+}
+
+// 450 segundos viram "7:30", e 3920 viram "65:20": o tempo de uma
+// série vai sempre em minutos e segundos (mm:ss).
+function formatMinutesAndSeconds(totalSeconds) {
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = String(totalSeconds % 60).padStart(2, "0");
+  return `${minutes}:${seconds}`;
+}
+
+// Monta "2026-12-05" a partir de 2026, 12 e 5.
+function isoDateOf(year, month, day) {
+  const monthText = String(month).padStart(2, "0");
+  return `${year}-${monthText}-${String(day).padStart(2, "0")}`;
+}
+
 // O mês anterior: "2026-01" vira "2025-12".
 function previousMonthKey(key) {
   const [year, month] = key.split("-").map(Number);
@@ -65,6 +104,15 @@ function previousMonthKey(key) {
     return `${year - 1}-12`;
   }
   return `${year}-${String(month - 1).padStart(2, "0")}`;
+}
+
+// O mês seguinte: "2026-12" vira "2027-01".
+function nextMonthKey(key) {
+  const [year, month] = key.split("-").map(Number);
+  if (month === 12) {
+    return `${year + 1}-01`;
+  }
+  return `${year}-${String(month + 1).padStart(2, "0")}`;
 }
 
 // O mês de hoje, no fuso do computador, como "2026-12".
