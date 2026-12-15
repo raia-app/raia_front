@@ -1,7 +1,9 @@
 // Tela Registrar treino (screen_04_log_workout). Dois modos no mesmo
 // formulário: o total (D2), um treino com uma série, e o por séries,
-// uma set_row por série. Decisões A18: sem o bloco calculado, piscina
-// de 25 ou 50 m, e Salvar e Cancelar levam ao Início.
+// uma set_row por série. A mesma tela edita um treino, com os campos
+// preenchidos. Decisões A18: sem o bloco calculado e piscina de 25 ou
+// 50 m. Para onde Salvar e Cancelar levam: ao Início, quando a tela
+// abre pelo menu; ao Calendário, no dia do treino, quando abre por lá.
 
 const workoutForm = document.getElementById("workout_form");
 const totalFields = document.getElementById("total_fields");
@@ -23,6 +25,12 @@ let distanceConfirmed = false;
 
 // Conta as set_row já criadas, para cada campo ganhar um id único.
 let setRowCount = 0;
+
+// O número do treino em edição, ou null quando é um treino novo.
+let editingWorkoutId = null;
+
+// O dia do Calendário para onde voltar, ou null para voltar ao Início.
+let returnDate = null;
 
 // Liga os botões e campos da tela. Roda uma vez, ao abrir a página.
 function setUpLogWorkout() {
@@ -58,26 +66,96 @@ function setUpLogWorkout() {
   });
   document
     .getElementById("cancel_workout")
-    .addEventListener("click", goHome);
+    .addEventListener("click", () => leave(returnDate));
   workoutForm.addEventListener("submit", saveWorkout);
 }
 
-// Deixa o formulário como novo sempre que a tela abre: modo total,
-// campos vazios, a data de hoje, Crawl e Moderado escolhidos, e uma
-// série vazia esperando no modo por séries.
-function openLogWorkout() {
+// Abre o registro de um treino novo. Vindo do Calendário, a data do
+// dia escolhido chega preenchida, e a tela volta para lá ao terminar.
+function openLogWorkout(date) {
+  resetForm();
+  editingWorkoutId = null;
+  returnDate = isPastOrToday(date) ? date : null;
+  if (returnDate) {
+    workoutForm.elements.workout_date.value = returnDate;
+  }
+}
+
+// Abre a edição: busca o treino (GET /workouts/{id}) e preenche os
+// campos. Ao terminar, a tela volta ao Calendário, no dia do treino.
+async function openEditWorkout(workoutId) {
+  resetForm();
+  editingWorkoutId = workoutId;
+  returnDate = todayIso();
+  try {
+    const workout = await getWorkout(workoutId);
+    returnDate = workout.workout_date;
+    fillForm(workout);
+  } catch (error) {
+    showFormError(error.message);
+  }
+}
+
+// Deixa o formulário como novo: modo total, campos vazios, a data de
+// hoje, Crawl e Moderado escolhidos, e uma série vazia esperando no
+// modo por séries.
+function resetForm() {
   workoutForm.reset();
   workoutForm.elements.workout_date.value = todayIso();
   workoutForm.elements.workout_date.max = todayIso();
-  selectOption(document.querySelector('#mode_selector [data-value="total"]'));
+  selectValue("mode_selector", "total");
   showMode("total");
-  selectOption(document.querySelector('#stroke_selector [data-value="freestyle"]'));
-  selectOption(document.querySelector('#effort_selector [data-value="moderate"]'));
+  selectValue("stroke_selector", "freestyle");
+  selectValue("effort_selector", "moderate");
   setList.replaceChildren();
   addSetRow();
   distanceConfirmed = false;
   distanceCallout.hidden = true;
   formError.hidden = true;
+}
+
+// Se o texto é uma data "aaaa-mm-dd" de hoje ou do passado (D8).
+function isPastOrToday(date) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(date ?? "") && date <= todayIso();
+}
+
+// Preenche os campos com um treino guardado. Uma série só abre no modo
+// total (D2); mais de uma, no modo por séries.
+function fillForm(workout) {
+  const fields = workoutForm.elements;
+  fields.workout_date.value = workout.workout_date;
+  fields.pool_length_in_meters.value = workout.pool_length_in_meters;
+  selectValue("effort_selector", workout.effort);
+  if (workout.sets.length === 1) {
+    const [onlySet] = workout.sets;
+    selectValue("stroke_selector", onlySet.stroke);
+    fields.distance_in_meters.value = onlySet.distance_in_meters;
+    fields.duration.value =
+      onlySet.duration_in_seconds === null
+        ? ""
+        : formatDuration(onlySet.duration_in_seconds);
+    // A distância já foi aceita ao salvar (D4): o aviso só volta se ela
+    // mudar.
+    distanceConfirmed = true;
+    return;
+  }
+  selectValue("mode_selector", "sets");
+  showMode("sets");
+  setList.replaceChildren();
+  for (const workoutSet of workout.sets) {
+    fillSetRow(addSetRow(), workoutSet);
+  }
+}
+
+// Preenche uma set_row com uma série guardada.
+function fillSetRow(row, workoutSet) {
+  row.querySelector('[data-field="stroke"]').value = workoutSet.stroke;
+  row.querySelector('[data-field="distance"]').value =
+    workoutSet.distance_in_meters;
+  row.querySelector('[data-field="time"]').value =
+    workoutSet.duration_in_seconds === null
+      ? ""
+      : formatMinutesAndSeconds(workoutSet.duration_in_seconds);
 }
 
 // ---------- segmented_control, stroke_selector e effort_selector ----------
@@ -94,6 +172,11 @@ function selectOption(chosen) {
     option.classList.toggle(SELECTED_CLASSES[kind], isChosen);
     option.setAttribute("aria-pressed", String(isChosen));
   }
+}
+
+// Marca, num grupo, a opção de valor informado, como "freestyle".
+function selectValue(groupId, value) {
+  selectOption(document.querySelector(`#${groupId} [data-value="${value}"]`));
 }
 
 // O valor da opção marcada num grupo, como "freestyle".
@@ -225,21 +308,32 @@ function buildSetsFromRows() {
   }));
 }
 
-// Envia o treino (POST /workouts). Deu certo: vai para o Início, onde
-// o treino novo já aparece. Deu errado: mostra a mensagem no aviso.
+// Envia o treino: POST /workouts para um novo, PUT /workouts/{id} para
+// um editado. Deu certo: sai da tela. Deu errado: mostra a mensagem.
 async function saveWorkout(event) {
   event.preventDefault();
   formError.hidden = true;
+  const workout = buildWorkout();
   try {
-    await createWorkout(buildWorkout());
-    goHome();
+    if (editingWorkoutId === null) {
+      await createWorkout(workout);
+    } else {
+      await updateWorkout(editingWorkoutId, workout);
+    }
+    leave(returnDate === null ? null : workout.workout_date);
   } catch (error) {
-    document.getElementById("form_error_text").textContent = error.message;
-    formError.hidden = false;
+    showFormError(error.message);
   }
 }
 
-// Salvar e Cancelar levam ao Início (A18).
-function goHome() {
-  location.hash = "#inicio";
+// Mostra uma mensagem no aviso de erro do formulário.
+function showFormError(message) {
+  document.getElementById("form_error_text").textContent = message;
+  formError.hidden = false;
+}
+
+// Sai da tela: para o Calendário, no dia informado, ou para o Início
+// quando não há dia (A18).
+function leave(date) {
+  location.hash = date === null ? "#inicio" : `#calendario/${date}`;
 }

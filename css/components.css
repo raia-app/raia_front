@@ -352,12 +352,15 @@ a {
 
 /* ---------- button só com ícone ---------- */
 
-/* Quadrado da largura do alvo de toque, na altura dos campos, para
-   alinhar com eles na set_row. */
+/* Quadrado do tamanho do alvo de toque, como as setas do calendário. */
 .button_icon {
   width: var(--size_touch_target);
-  min-height: var(--size_control_height_regular);
   padding: 0;
+}
+
+/* Na set_row, o botão fica na altura dos campos, para alinhar com eles. */
+.set_row .button_icon {
+  min-height: var(--size_control_height_regular);
 }
 
 /* ---------- chip (stroke_selector) ---------- */
@@ -572,6 +575,12 @@ a {
   font-weight: var(--font_weight_label);
   text-align: left;
   text-decoration: none;
+  cursor: pointer;
+}
+
+/* A palavra do esforço, embaixo do número do dia: 12 no Penpot. */
+.calendar_day_effort {
+  font-size: var(--font_size_label);
 }
 
 .calendar_day:hover {
@@ -595,8 +604,15 @@ a {
   color: var(--color_text_inverse);
 }
 
+/* kind = future: sem fundo e apagado, sem ação. */
 .day_future {
+  background: transparent;
   opacity: var(--opacity_future_day);
+  cursor: default;
+}
+
+.day_future:hover {
+  border-color: var(--color_border_default);
 }
 
 .day_selected {

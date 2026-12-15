@@ -1,14 +1,21 @@
-// Roteamento por hash: a página tem três telas, e só uma aparece de
-// cada vez, conforme o fim do endereço (#inicio, #registrar ou
-// #calendario). Funciona com o index.html aberto direto do disco.
+// Roteamento por hash: a página tem várias telas, e só uma aparece de
+// cada vez, conforme o fim do endereço. Funciona com o index.html
+// aberto direto do disco.
+//
+// O endereço pode trazer um complemento depois da barra:
+//   #calendario/2026-12-10  o calendário aberto nesse dia
+//   #registrar/2026-12-10   o registro com essa data já preenchida
+//   #editar/7               a edição do treino de número 7
 
 // Para cada endereço: o id da tela e o título da aba, como no canvas.
+// A edição usa a mesma tela do registro, preenchida (screen_04).
 const ROUTES = {
   "#inicio": { screenId: "screen_home", title: "Raia: início" },
   "#registrar": {
     screenId: "screen_log_workout",
     title: "Raia: registrar treino",
   },
+  "#editar": { screenId: "screen_log_workout", title: "Raia: editar treino" },
   "#calendario": { screenId: "screen_calendar", title: "Raia: calendário" },
 };
 
@@ -19,9 +26,18 @@ const DEFAULT_ROUTE = "#inicio";
 // do ar (A17).
 const UNAVAILABLE_SCREEN_ID = "screen_unavailable";
 
-// O endereço da tela atual, já tratado.
+// O endereço da tela atual, sem o complemento: "#calendario/2026-12-10"
+// vira "#calendario".
 function currentRoute() {
-  return ROUTES[location.hash] ? location.hash : DEFAULT_ROUTE;
+  const route = location.hash.split("/")[0];
+  return ROUTES[route] ? route : DEFAULT_ROUTE;
+}
+
+// O complemento do endereço, ou null quando não há: em
+// "#calendario/2026-12-10", devolve "2026-12-10".
+function routeParameter() {
+  const slash = location.hash.indexOf("/");
+  return slash === -1 ? null : location.hash.slice(slash + 1);
 }
 
 // Mostra só a tela de id informado e esconde todas as outras.
