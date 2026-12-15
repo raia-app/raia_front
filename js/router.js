@@ -7,8 +7,8 @@
 //   #registrar/2026-12-10   o registro com essa data já preenchida
 //   #editar/7               a edição do treino de número 7
 
-// Para cada endereço: o id da tela e o título da aba, como no canvas.
-// A edição usa a mesma tela do registro, preenchida (screen_04).
+// Para cada endereço: o id da tela e o título da aba. A edição usa a
+// mesma tela do registro, preenchida.
 const ROUTES = {
   "#inicio": { screenId: "screen_home", title: "Raia: início" },
   "#registrar": {
@@ -23,7 +23,7 @@ const ROUTES = {
 const DEFAULT_ROUTE = "#inicio";
 
 // A tela mostrada no lugar de qualquer outra quando a API está fora
-// do ar (A17).
+// do ar.
 const UNAVAILABLE_SCREEN_ID = "screen_unavailable";
 
 // O endereço da tela atual, sem o complemento: "#calendario/2026-12-10"

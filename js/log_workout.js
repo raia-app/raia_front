@@ -1,9 +1,8 @@
-// Tela Registrar treino (screen_04_log_workout). Dois modos no mesmo
-// formulário: o total (D2), um treino com uma série, e o por séries,
-// uma set_row por série. A mesma tela edita um treino, com os campos
-// preenchidos. Decisões A18: sem o bloco calculado e piscina de 25 ou
-// 50 m. Para onde Salvar e Cancelar levam: ao Início, quando a tela
-// abre pelo menu; ao Calendário, no dia do treino, quando abre por lá.
+// Tela Registrar treino. Dois modos no mesmo formulário: o total, um
+// treino com uma série só, e o por séries, uma set_row por série. A
+// mesma tela edita um treino, com os campos preenchidos. Para onde
+// Salvar e Cancelar levam: ao Início, quando a tela abre pelo menu; ao
+// Calendário, no dia do treino, quando abre por lá.
 
 const workoutForm = document.getElementById("workout_form");
 const totalFields = document.getElementById("total_fields");
@@ -12,15 +11,9 @@ const setList = document.getElementById("set_list");
 const setRowTemplate = document.getElementById("set_row_template");
 const distanceCallout = document.getElementById("distance_callout");
 const formError = document.getElementById("form_error");
+const saveButton = document.getElementById("save_workout");
 
-// A classe que marca a opção escolhida, para cada tipo de botão.
-const SELECTED_CLASSES = {
-  chip: "chip_selected",
-  effort_option: "effort_option_selected",
-  segmented_option: "segmented_option_selected",
-};
-
-// Fica true quando a pessoa clica em "Está certo, manter" (D4).
+// Fica true quando a pessoa clica em "Está certo, manter".
 let distanceConfirmed = false;
 
 // Conta as set_row já criadas, para cada campo ganhar um id único.
@@ -76,7 +69,7 @@ function openLogWorkout(date) {
   resetForm();
   editingWorkoutId = null;
   returnDate = isPastOrToday(date) ? date : null;
-  if (returnDate) {
+  if (returnDate !== null) {
     workoutForm.elements.workout_date.value = returnDate;
   }
 }
@@ -114,13 +107,8 @@ function resetForm() {
   formError.hidden = true;
 }
 
-// Se o texto é uma data "aaaa-mm-dd" de hoje ou do passado (D8).
-function isPastOrToday(date) {
-  return /^\d{4}-\d{2}-\d{2}$/.test(date ?? "") && date <= todayIso();
-}
-
 // Preenche os campos com um treino guardado. Uma série só abre no modo
-// total (D2); mais de uma, no modo por séries.
+// total; mais de uma, no modo por séries.
 function fillForm(workout) {
   const fields = workoutForm.elements;
   fields.workout_date.value = workout.workout_date;
@@ -134,7 +122,7 @@ function fillForm(workout) {
       onlySet.duration_in_seconds === null
         ? ""
         : formatDuration(onlySet.duration_in_seconds);
-    // A distância já foi aceita ao salvar (D4): o aviso só volta se ela
+    // A distância já foi aceita ao salvar: o aviso só volta se ela
     // mudar.
     distanceConfirmed = true;
     return;
@@ -158,19 +146,14 @@ function fillSetRow(row, workoutSet) {
       : formatMinutesAndSeconds(workoutSet.duration_in_seconds);
 }
 
-// ---------- segmented_control, stroke_selector e effort_selector ----------
+// ---------- Grupos de opções ----------
 
 // Marca a opção clicada e desmarca as outras do mesmo grupo. O estado
-// fica em aria-pressed, para o leitor de tela, e na classe *_selected,
-// para o desenho.
+// fica só no aria-pressed: o leitor de tela o anuncia, e o CSS desenha
+// a opção escolhida a partir dele.
 function selectOption(chosen) {
-  const kind = Object.keys(SELECTED_CLASSES).find((name) =>
-    chosen.classList.contains(name),
-  );
   for (const option of chosen.parentElement.querySelectorAll("button")) {
-    const isChosen = option === chosen;
-    option.classList.toggle(SELECTED_CLASSES[kind], isChosen);
-    option.setAttribute("aria-pressed", String(isChosen));
+    option.setAttribute("aria-pressed", String(option === chosen));
   }
 }
 
@@ -235,14 +218,14 @@ function removeSetRow(row) {
 // Nomeia cada botão de remover pela posição: "Remover série 2". O
 // leitor de tela lê esse nome, já que o botão só tem o ícone.
 function numberSetRows() {
-  [...setList.children].forEach((row, index) => {
+  for (const [index, row] of [...setList.children].entries()) {
     row
       .querySelector('[data-action="remove"]')
       .setAttribute("aria-label", `Remover série ${index + 1}`);
-  });
+  }
 }
 
-// ---------- Aviso da distância que não fecha (D4) ----------
+// ---------- Aviso da distância que não fecha ----------
 
 // Mudou a distância ou a piscina: o aviso volta a valer.
 function onDistanceOrPoolChange() {
@@ -251,12 +234,15 @@ function onDistanceOrPoolChange() {
 }
 
 // Mostra o aviso quando a distância não fecha com a piscina. Ele não
-// bloqueia o envio: a distância é aceita e só sinalizada (D4).
+// bloqueia o envio: a distância é aceita e só sinalizada. Enquanto o
+// campo não tem um número inteiro positivo, não há o que avisar: quem
+// reclama do formato é o próprio campo, ao salvar.
 function updateDistanceCallout() {
   const distance = Number(workoutForm.elements.distance_in_meters.value);
   const pool = Number(workoutForm.elements.pool_length_in_meters.value);
-  const fits = distance === 0 || distance % pool === 0;
-  distanceCallout.hidden = fits || distanceConfirmed;
+  const isDistance = Number.isInteger(distance) && distance > 0;
+  const fits = distance % pool === 0;
+  distanceCallout.hidden = !isDistance || fits || distanceConfirmed;
   document.getElementById("distance_callout_title").textContent =
     `${formatNumber(distance)} m não fecha com piscina de ${pool} m.`;
 }
@@ -285,7 +271,7 @@ function buildWorkout() {
   };
 }
 
-// Modo total: uma série só, com o estilo dos chips (D2).
+// Modo total: uma série só, com o estilo dos chips.
 function buildTotalSet() {
   const fields = workoutForm.elements;
   return {
@@ -310,9 +296,12 @@ function buildSetsFromRows() {
 
 // Envia o treino: POST /workouts para um novo, PUT /workouts/{id} para
 // um editado. Deu certo: sai da tela. Deu errado: mostra a mensagem.
+// Enquanto o pedido não termina, o Salvar fica desligado, para um
+// segundo clique não registrar o treino duas vezes.
 async function saveWorkout(event) {
   event.preventDefault();
   formError.hidden = true;
+  saveButton.disabled = true;
   const workout = buildWorkout();
   try {
     if (editingWorkoutId === null) {
@@ -323,6 +312,8 @@ async function saveWorkout(event) {
     leave(returnDate === null ? null : workout.workout_date);
   } catch (error) {
     showFormError(error.message);
+  } finally {
+    saveButton.disabled = false;
   }
 }
 
@@ -333,7 +324,7 @@ function showFormError(message) {
 }
 
 // Sai da tela: para o Calendário, no dia informado, ou para o Início
-// quando não há dia (A18).
+// quando não há dia.
 function leave(date) {
   location.hash = date === null ? "#inicio" : `#calendario/${date}`;
 }

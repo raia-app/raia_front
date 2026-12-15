@@ -4,18 +4,63 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Raia: início</title>
+    <!-- As fontes vêm do Google Fonts. O preconnect abre a conexão com os
+         dois servidores antes, para o texto aparecer mais cedo. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700;800&family=Unbounded:wght@600&display=swap">
     <link rel="stylesheet" href="css/tokens.css">
     <link rel="stylesheet" href="css/components.css">
     <link rel="stylesheet" href="css/screens.css">
   </head>
   <body>
-    <!-- app_header, como no canvas. No MVP, o menu mostra só as telas que
-         existem (decisão A14): Início, Calendário e Registrar treino. -->
+    <!-- Os ícones Lucide, escritos uma vez só. Cada ícone da página é um
+         <svg class="icon"> com um <use> que aponta para um destes. -->
+    <svg hidden>
+      <symbol id="icon_plus" viewBox="0 0 24 24">
+        <path d="M5 12h14"/><path d="M12 5v14"/>
+      </symbol>
+      <symbol id="icon_pencil" viewBox="0 0 24 24">
+        <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+      </symbol>
+      <symbol id="icon_trash" viewBox="0 0 24 24">
+        <path d="M3 6h18"/>
+        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+      </symbol>
+      <symbol id="icon_chevron_left" viewBox="0 0 24 24">
+        <path d="m15 18-6-6 6-6"/>
+      </symbol>
+      <symbol id="icon_chevron_right" viewBox="0 0 24 24">
+        <path d="m9 18 6-6-6-6"/>
+      </symbol>
+      <symbol id="icon_alert_triangle" viewBox="0 0 24 24">
+        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/>
+        <path d="M12 9v4"/><path d="M12 17h.01"/>
+      </symbol>
+      <symbol id="icon_smile" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+        <line x1="9" x2="9.01" y1="9" y2="9"/>
+        <line x1="15" x2="15.01" y1="9" y2="9"/>
+      </symbol>
+      <symbol id="icon_meh" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10"/><line x1="8" x2="16" y1="15" y2="15"/>
+        <line x1="9" x2="9.01" y1="9" y2="9"/>
+        <line x1="15" x2="15.01" y1="9" y2="9"/>
+      </symbol>
+      <symbol id="icon_frown" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/>
+        <line x1="9" x2="9.01" y1="9" y2="9"/>
+        <line x1="15" x2="15.01" y1="9" y2="9"/>
+      </symbol>
+    </svg>
+
+    <!-- O cabeçalho: a marca, o menu com as telas que existem e o botão
+         Registrar treino. -->
     <header class="app_header">
       <div class="app_header_inner">
         <a class="brand" href="#inicio" aria-label="Raia, início">
-          <svg width="30" height="32" viewBox="0 0 120 128" role="img" aria-label="Símbolo da Raia" style="flex: none"><path d="M12 60A50 50 0 0 1 108 60A55 55 0 0 1 12 60Z" fill="#2672CC"/><path d="M42 48H78M34 63H86" stroke="#0A2540" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M60 88V106" stroke="#2672CC" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="60" cy="118" r="6" fill="#C7D1DA"/></svg>
+          <img class="brand_symbol" src="images/raia_symbol.svg" width="30" height="32" alt="">
           <span class="brand_name">Raia</span>
         </a>
         <nav class="app_nav" aria-label="Principal">
@@ -23,21 +68,21 @@
           <a class="nav_link" href="#calendario">Calendário</a>
         </nav>
         <a class="button button_primary_inverse" href="#registrar">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#icon_plus"/></svg>
           Registrar treino
         </a>
       </div>
     </header>
 
-    <!-- screen_03_home. O conteúdo é montado pelo js/home.js com os
-         dados da API. -->
+    <!-- Tela Início. O conteúdo é montado pelo js/home.js com os dados
+         da API. -->
     <main id="screen_home" class="wrap" hidden></main>
 
-    <!-- screen_04_log_workout. Os dois cards do design (modo total e
-         modo por séries) viram um formulário só: o segmented_control
-         troca os campos do meio. Decisões A18: sem o bloco calculado,
-         piscina de 25 ou 50 m, e Salvar e Cancelar levam ao Início. O
-         comportamento fica no js/log_workout.js. -->
+    <!-- Tela Registrar treino. Um formulário com dois modos, total e por
+         séries: o segmented_control troca os campos do meio. A mesma
+         tela edita um treino. O comportamento fica no js/log_workout.js.
+         Nos grupos de opções, a escolhida é a que tem
+         aria-pressed="true", e o CSS desenha a partir dele. -->
     <main id="screen_log_workout" class="wrap" hidden>
       <div class="title_block">
         <p class="label">Registrar treino</p>
@@ -46,7 +91,7 @@
 
       <form id="workout_form" class="card log_workout_card">
         <div class="segmented" role="group" aria-label="Modo de registro" id="mode_selector">
-          <button type="button" class="segmented_option segmented_option_selected" aria-pressed="true" data-value="total">Total (rápido)</button>
+          <button type="button" class="segmented_option" aria-pressed="true" data-value="total">Total (rápido)</button>
           <button type="button" class="segmented_option" aria-pressed="false" data-value="sets">Por séries</button>
         </div>
 
@@ -65,7 +110,7 @@
           </div>
         </div>
 
-        <!-- Campos do modo total (D2): um treino com uma série. -->
+        <!-- Campos do modo total: um treino com uma série só. -->
         <fieldset class="mode_fields" id="total_fields">
           <div class="form_row">
             <div class="form_field">
@@ -79,7 +124,7 @@
           </div>
 
           <div class="callout callout_attention" id="distance_callout" hidden>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            <svg class="icon" width="22" height="22" aria-hidden="true"><use href="#icon_alert_triangle"/></svg>
             <p>
               <strong id="distance_callout_title"></strong>
               Quer corrigir a distância ou o tamanho da piscina?
@@ -92,7 +137,7 @@
           <div>
             <span class="field_label" id="stroke_label">Estilo</span>
             <div class="chip_group" role="group" aria-labelledby="stroke_label" id="stroke_selector">
-              <button type="button" class="chip chip_selected" aria-pressed="true" data-value="freestyle">Crawl</button>
+              <button type="button" class="chip" aria-pressed="true" data-value="freestyle">Crawl</button>
               <button type="button" class="chip" aria-pressed="false" data-value="backstroke">Costas</button>
               <button type="button" class="chip" aria-pressed="false" data-value="breaststroke">Peito</button>
               <button type="button" class="chip" aria-pressed="false" data-value="butterfly">Borboleta</button>
@@ -103,14 +148,14 @@
         </fieldset>
 
         <!-- Campos do modo por séries: uma set_row por série. Começa
-             desligado (disabled): o navegador não confere nem envia
+             desligado (disabled): o navegador não confere nem envia os
              campos de um fieldset desligado. -->
         <fieldset class="mode_fields" id="sets_fields" hidden disabled>
           <div class="set_group">
             <span class="field_label set_group_label">Séries</span>
             <div class="set_list" id="set_list"></div>
             <button type="button" class="button button_secondary set_add_button" id="add_set">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#icon_plus"/></svg>
               Adicionar série
             </button>
           </div>
@@ -120,17 +165,17 @@
           <span class="field_label" id="effort_label">Esforço do treino</span>
           <div class="effort_selector" role="group" aria-labelledby="effort_label" id="effort_selector">
             <button type="button" class="effort_option" aria-pressed="false" data-value="light">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>
+              <svg class="icon" width="28" height="28" aria-hidden="true"><use href="#icon_smile"/></svg>
               <span>Leve</span>
               <span class="effort_swatch effort_swatch_light"></span>
             </button>
-            <button type="button" class="effort_option effort_option_selected" aria-pressed="true" data-value="moderate">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="10"/><line x1="8" x2="16" y1="15" y2="15"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>
+            <button type="button" class="effort_option" aria-pressed="true" data-value="moderate">
+              <svg class="icon" width="28" height="28" aria-hidden="true"><use href="#icon_meh"/></svg>
               <span>Moderado</span>
               <span class="effort_swatch effort_swatch_moderate"></span>
             </button>
             <button type="button" class="effort_option" aria-pressed="false" data-value="hard">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>
+              <svg class="icon" width="28" height="28" aria-hidden="true"><use href="#icon_frown"/></svg>
               <span>Pesado</span>
               <span class="effort_swatch effort_swatch_heavy"></span>
             </button>
@@ -138,12 +183,12 @@
         </div>
 
         <div class="callout callout_attention" id="form_error" role="alert" hidden>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          <svg class="icon" width="22" height="22" aria-hidden="true"><use href="#icon_alert_triangle"/></svg>
           <p id="form_error_text"></p>
         </div>
 
         <div class="form_actions">
-          <button type="submit" class="button button_primary">Salvar treino</button>
+          <button type="submit" class="button button_primary" id="save_workout">Salvar treino</button>
           <button type="button" class="button button_secondary" id="cancel_workout">Cancelar</button>
         </div>
       </form>
@@ -172,16 +217,14 @@
             <input class="field" data-field="time" type="text" placeholder="mm:ss" pattern="[0-9]{1,3}:[0-5][0-9]" title="Minutos e segundos, como 07:30">
           </div>
           <button type="button" class="button button_secondary button_icon" data-action="remove">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+            <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#icon_trash"/></svg>
           </button>
         </div>
       </template>
     </main>
 
-    <!-- screen_05_calendar. O mês e o painel do dia entram no passo 7.5. -->
-    <!-- screen_05_calendar, só na visão de mês (A19). A grade e o painel
-         do dia são montados pelo js/calendar.js, dentro de
-         calendar_content. -->
+    <!-- Tela Calendário, na visão de mês. A grade e o painel do dia são
+         montados pelo js/calendar.js, dentro de calendar_content. -->
     <main id="screen_calendar" class="wrap" hidden>
       <div class="title_block">
         <p class="label">Calendário</p>
@@ -190,11 +233,12 @@
       <div id="calendar_content"></div>
     </main>
 
-    <!-- Aviso de API fora do ar (A17), mostrado no lugar de qualquer
-         tela. O conteúdo é montado pelo js/app.js. -->
+    <!-- Aviso de API fora do ar, mostrado no lugar de qualquer tela. O
+         conteúdo é montado pelo js/app.js. -->
     <main id="screen_unavailable" class="wrap" hidden></main>
 
     <script src="js/api.js"></script>
+    <script src="js/dates.js"></script>
     <script src="js/format.js"></script>
     <script src="js/dom.js"></script>
     <script src="js/home.js"></script>

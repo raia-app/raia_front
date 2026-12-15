@@ -1,5 +1,7 @@
-// Formatos de exibição, como o design mostra: números com o ponto de
-// milhar do Brasil, datas dd/mm/aaaa e tempos como no cronômetro.
+// Formatos de exibição: números com o ponto de milhar do Brasil, datas
+// e meses por extenso, tempos como no cronômetro e os nomes dos estilos
+// e dos esforços. Tem também a leitura do tempo digitado, o caminho de
+// volta do formatDuration.
 
 const MONTH_NAMES = [
   "janeiro", "fevereiro", "março", "abril", "maio", "junho",
@@ -18,6 +20,8 @@ const STROKE_NAMES = {
 
 const EFFORT_NAMES = { light: "Leve", moderate: "Moderado", hard: "Pesado" };
 
+// ---------- Números ----------
+
 // 2000 vira "2.000".
 function formatNumber(value) {
   return value.toLocaleString("pt-BR");
@@ -31,22 +35,62 @@ function formatKilometers(meters) {
   });
 }
 
-// "2026-12-01" vira "01/12/2026". A data é lida como texto, e não com
-// new Date(), para não mudar de dia por causa do fuso (D7).
+// "Piscina 25 m · 1.500 m": a piscina e a distância total do treino.
+function formatPoolAndDistance(workout) {
+  return (
+    `Piscina ${workout.pool_length_in_meters} m · ` +
+    `${formatNumber(workout.total_distance_in_meters)} m`
+  );
+}
+
+// ---------- Datas e meses ----------
+
+// "2026-12-01" vira "01/12/2026".
 function formatDate(isoDate) {
   const [year, month, day] = isoDate.split("-");
   return `${day}/${month}/${year}`;
 }
 
-// 2530 segundos viram "42:10"; 3920 viram "1:05:20".
+// "2026-12" vira "dezembro".
+function formatMonthName(key) {
+  return MONTH_NAMES[Number(key.slice(5, 7)) - 1];
+}
+
+// "2026-12" vira "dezembro de 2026".
+function formatMonth(key) {
+  return `${formatMonthName(key)} de ${key.slice(0, 4)}`;
+}
+
+// "2026-12" vira "Dezembro de 2026", com maiúscula, para um título.
+function formatMonthTitle(key) {
+  const month = formatMonth(key);
+  return month[0].toUpperCase() + month.slice(1);
+}
+
+// "2026-12-05" vira "5 de dezembro".
+function formatDayAndMonth(isoDate) {
+  const day = Number(isoDate.slice(8, 10));
+  return `${day} de ${formatMonthName(monthKey(isoDate))}`;
+}
+
+// ---------- Tempos ----------
+
+// 450 segundos viram "7:30", e 3920 viram "65:20": sempre em minutos e
+// segundos, como no tempo de uma série.
+function formatMinutesAndSeconds(totalSeconds) {
+  const minutes = Math.floor(totalSeconds / 60);
+  return `${minutes}:${twoDigits(totalSeconds % 60)}`;
+}
+
+// 2530 segundos viram "42:10", e 3920 viram "1:05:20": com as horas só
+// quando passa de uma hora.
 function formatDuration(totalSeconds) {
   const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = String(totalSeconds % 60).padStart(2, "0");
-  if (hours > 0) {
-    return `${hours}:${String(minutes).padStart(2, "0")}:${seconds}`;
+  if (hours === 0) {
+    return formatMinutesAndSeconds(totalSeconds);
   }
-  return `${minutes}:${seconds}`;
+  const rest = totalSeconds % 3600;
+  return `${hours}:${twoDigits(Math.floor(rest / 60))}:${twoDigits(rest % 60)}`;
 }
 
 // 126 segundos por 100 metros viram "2:06 /100 m".
@@ -54,83 +98,8 @@ function formatPace(secondsPer100Meters) {
   return `${formatDuration(Math.round(secondsPer100Meters))} /100 m`;
 }
 
-// O mês de uma data "aaaa-mm-dd", como "2026-12".
-function monthKey(isoDate) {
-  return isoDate.slice(0, 7);
-}
-
-// "2026-12" vira "dezembro de 2026".
-function formatMonth(key) {
-  const [year, month] = key.split("-");
-  return `${MONTH_NAMES[Number(month) - 1]} de ${year}`;
-}
-
-// "2026-12" vira "dezembro".
-function formatMonthName(key) {
-  return MONTH_NAMES[Number(key.split("-")[1]) - 1];
-}
-
-// "2026-12" vira "Dezembro de 2026", com maiúscula, como no título do
-// calendário.
-function formatMonthTitle(key) {
-  const month = formatMonth(key);
-  return month[0].toUpperCase() + month.slice(1);
-}
-
-// "2026-12-13" vira "13 de dezembro".
-function formatDayAndMonth(isoDate) {
-  const [, month, day] = isoDate.split("-").map(Number);
-  return `${day} de ${MONTH_NAMES[month - 1]}`;
-}
-
-// 450 segundos viram "7:30", e 3920 viram "65:20": o tempo de uma
-// série vai sempre em minutos e segundos (mm:ss).
-function formatMinutesAndSeconds(totalSeconds) {
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = String(totalSeconds % 60).padStart(2, "0");
-  return `${minutes}:${seconds}`;
-}
-
-// Monta "2026-12-05" a partir de 2026, 12 e 5.
-function isoDateOf(year, month, day) {
-  const monthText = String(month).padStart(2, "0");
-  return `${year}-${monthText}-${String(day).padStart(2, "0")}`;
-}
-
-// O mês anterior: "2026-01" vira "2025-12".
-function previousMonthKey(key) {
-  const [year, month] = key.split("-").map(Number);
-  if (month === 1) {
-    return `${year - 1}-12`;
-  }
-  return `${year}-${String(month - 1).padStart(2, "0")}`;
-}
-
-// O mês seguinte: "2026-12" vira "2027-01".
-function nextMonthKey(key) {
-  const [year, month] = key.split("-").map(Number);
-  if (month === 12) {
-    return `${year + 1}-01`;
-  }
-  return `${year}-${String(month + 1).padStart(2, "0")}`;
-}
-
-// O mês de hoje, no fuso do computador, como "2026-12".
-function currentMonthKey() {
-  return monthKey(todayIso());
-}
-
-// A data de hoje como "2026-12-13", no fuso do computador. O mês do
-// getMonth() começa em zero, por isso o + 1.
-function todayIso() {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${now.getFullYear()}-${month}-${day}`;
-}
-
 // "45:32" vira 2732 segundos e "1:05:20" vira 3920. Vazio vira null:
-// o tempo é opcional (D1).
+// o tempo é opcional. O formato já foi conferido pelo pattern do campo.
 function parseDuration(text) {
   const trimmed = text.trim();
   if (trimmed === "") {

@@ -1,6 +1,5 @@
-/* Arranjo de cada tela. No canvas de alta fidelidade, esse arranjo
-   estava em estilos soltos dentro do HTML; aqui ele vira classes, com
-   tokens. Os componentes ficam em components.css. */
+/* Arranjo de cada tela, em classes com tokens. Os componentes ficam
+   em components.css. */
 
 /* ---------- Comum às telas ---------- */
 
@@ -21,9 +20,9 @@
   margin-bottom: var(--spacing_compact);
 }
 
-/* ---------- screen_03_home ---------- */
+/* ---------- Início ---------- */
 
-/* heading_row: título à esquerda e ação à direita, alinhados embaixo. */
+/* O título à esquerda e a ação à direita, alinhados embaixo. */
 .heading_row {
   display: flex;
   flex-wrap: wrap;
@@ -35,7 +34,7 @@
 /* Texto 18/26 da mensagem do mês. */
 .lead_text {
   font-size: var(--font_size_lead);
-  line-height: 26px; /* 18/26 no design, sem token de altura de linha */
+  line-height: 26px; /* sem token de altura de linha */
 }
 
 .metrics_row {
@@ -45,7 +44,7 @@
   gap: var(--spacing_medium);
 }
 
-/* metric_card: um card em coluna, com no mínimo 240 de largura. */
+/* Um card de métrica, em coluna, com no mínimo 240 de largura. */
 .metric_card {
   display: flex;
   flex: 1 1 240px;
@@ -53,7 +52,7 @@
   gap: var(--spacing_small);
 }
 
-/* workout_row: linha com borda em cima e 14 de espaço vertical. */
+/* Uma linha de treino: borda em cima e 14 de espaço vertical. */
 .workout_row {
   display: flex;
   flex-wrap: wrap;
@@ -71,7 +70,20 @@
   gap: var(--spacing_medium);
 }
 
-/* screen_03_loading: as alturas dos cards de verdade (152 e 268). */
+/* Carregamento: as linhas e os cards vazios têm o tamanho do conteúdo
+   de verdade, para a tela não pular quando ele chega. Sem token. */
+.skeleton_label {
+  width: 160px;
+}
+
+.skeleton_title {
+  width: 420px;
+}
+
+.skeleton_text {
+  width: 360px;
+}
+
 .skeleton_metric {
   min-height: 152px;
 }
@@ -80,11 +92,10 @@
   min-height: 268px;
 }
 
-/* ---------- screen_04_log_workout ---------- */
+/* ---------- Registrar treino ---------- */
 
-/* O card do modo total: coluna com 20 de distância. A largura máxima
-   é a de cada um dos dois cards do design, lado a lado na área de
-   1160: (1160 - 24) / 2. */
+/* O card do formulário: coluna com 20 de distância. A largura máxima
+   é metade da área de 1160, descontado o espaço de 24: (1160 - 24) / 2. */
 .log_workout_card {
   display: flex;
   flex-direction: column;
@@ -143,7 +154,7 @@
   align-self: flex-start;
 }
 
-/* ---------- screen_05_calendar ---------- */
+/* ---------- Calendário ---------- */
 
 /* O card do mês à esquerda (flex 2, mínimo 560) e o painel à direita
    (flex 1, mínimo 340), alinhados no topo, 24 de distância. */
@@ -203,7 +214,7 @@
 /* A amostra de cor: 16 x 16, cantos de 4. Reusa as classes de cor do
    calendar_day. */
 .calendar_legend_swatch {
-  width: 16px; /* 16 no Penpot, sem token */
+  width: 16px; /* sem token */
   height: 16px;
   border-radius: var(--radius_extra_small);
 }
@@ -242,19 +253,19 @@
   border: var(--border_width_default) solid var(--color_background_inverse);
 }
 
-/* Título 18/24 no Penpot. */
+/* Título 18/24. */
 .delete_title {
   font-family: var(--font_family_display);
   font-size: var(--font_size_lead);
   font-weight: var(--font_weight_display);
-  line-height: 24px; /* 24 no Penpot, sem token de altura de linha */
+  line-height: 24px; /* sem token de altura de linha */
 }
 
 /* ---------- Telas estreitas ---------- */
 
-/* O Penpot não desenhou o calendário no celular. Ali, o dia fica
-   estreito demais para a palavra do esforço: ela some da vista, e a
-   cor do dia e o aria-label continuam dizendo o esforço. */
+/* No celular, o dia fica estreito demais para a palavra do esforço:
+   ela some da vista, e a cor do dia e o aria-label continuam dizendo
+   o esforço. */
 @media (max-width: 760px) {
   .calendar_day_effort {
     display: none;
