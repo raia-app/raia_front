@@ -333,6 +333,33 @@ a {
   color: var(--color_text_inverse);
 }
 
+/* ---------- set_row ---------- */
+
+/* Uma série do modo por séries: Estilo, Distância, Tempo e o botão de
+   remover, alinhados por baixo. Os rótulos são menores, 13/700. */
+.set_row {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr)
+    var(--size_touch_target);
+  gap: var(--spacing_small);
+  align-items: end;
+}
+
+.set_row .field_label {
+  font-size: var(--font_size_small);
+}
+
+/* ---------- button só com ícone ---------- */
+
+/* Quadrado da largura do alvo de toque, na altura dos campos, para
+   alinhar com eles na set_row. */
+.button_icon {
+  width: var(--size_touch_target);
+  min-height: var(--size_control_height_regular);
+  padding: 0;
+}
+
 /* ---------- chip (stroke_selector) ---------- */
 
 /* stroke_selector: uma fileira de chips que quebra linha, 8 de

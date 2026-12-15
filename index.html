@@ -33,9 +33,11 @@
          dados da API. -->
     <main id="screen_home" class="wrap" hidden></main>
 
-    <!-- screen_04_log_workout, modo total (D2). Decisões A18: sem o
-         bloco calculado, piscina de 25 ou 50 m, e Salvar e Cancelar
-         levam ao Início. O comportamento fica no js/log_workout.js. -->
+    <!-- screen_04_log_workout. Os dois cards do design (modo total e
+         modo por séries) viram um formulário só: o segmented_control
+         troca os campos do meio. Decisões A18: sem o bloco calculado,
+         piscina de 25 ou 50 m, e Salvar e Cancelar levam ao Início. O
+         comportamento fica no js/log_workout.js. -->
     <main id="screen_log_workout" class="wrap" hidden>
       <div class="title_block">
         <p class="label">Registrar treino</p>
@@ -43,54 +45,76 @@
       </div>
 
       <form id="workout_form" class="card log_workout_card">
+        <div class="segmented" role="group" aria-label="Modo de registro" id="mode_selector">
+          <button type="button" class="segmented_option segmented_option_selected" aria-pressed="true" data-value="total">Total (rápido)</button>
+          <button type="button" class="segmented_option" aria-pressed="false" data-value="sets">Por séries</button>
+        </div>
+
         <div class="form_row">
           <div class="form_field">
-            <label class="field_label" for="total_date">Data</label>
-            <input class="field" id="total_date" name="workout_date" type="date" required aria-describedby="total_date_hint">
-            <p class="muted field_hint" id="total_date_hint">Datas futuras ficam bloqueadas.</p>
+            <label class="field_label" for="workout_date">Data</label>
+            <input class="field" id="workout_date" name="workout_date" type="date" required aria-describedby="workout_date_hint">
+            <p class="muted field_hint" id="workout_date_hint">Datas futuras ficam bloqueadas.</p>
           </div>
           <div class="form_field">
-            <label class="field_label" for="total_pool">Tamanho da piscina</label>
-            <select class="field" id="total_pool" name="pool_length_in_meters">
+            <label class="field_label" for="workout_pool">Tamanho da piscina</label>
+            <select class="field" id="workout_pool" name="pool_length_in_meters">
               <option value="25">25 m</option>
               <option value="50">50 m</option>
             </select>
           </div>
         </div>
 
-        <div class="form_row">
-          <div class="form_field">
-            <label class="field_label" for="total_distance">Distância (m)</label>
-            <input class="field" id="total_distance" name="distance_in_meters" type="text" inputmode="numeric" pattern="[1-9][0-9]*" title="A distância em metros, como 1500" required aria-describedby="distance_callout">
+        <!-- Campos do modo total (D2): um treino com uma série. -->
+        <fieldset class="mode_fields" id="total_fields">
+          <div class="form_row">
+            <div class="form_field">
+              <label class="field_label" for="total_distance">Distância (m)</label>
+              <input class="field" id="total_distance" name="distance_in_meters" type="text" inputmode="numeric" pattern="[1-9][0-9]*" title="A distância em metros, como 1500" required aria-describedby="distance_callout">
+            </div>
+            <div class="form_field">
+              <label class="field_label" for="total_time">Tempo total</label>
+              <input class="field" id="total_time" name="duration" type="text" placeholder="hh:mm:ss" pattern="(\d{1,2}:)?[0-5]?\d:[0-5]\d" title="Minutos e segundos, como 45:32, ou com horas, como 1:05:20">
+            </div>
           </div>
-          <div class="form_field">
-            <label class="field_label" for="total_time">Tempo total</label>
-            <input class="field" id="total_time" name="duration" type="text" placeholder="hh:mm:ss" pattern="(\d{1,2}:)?[0-5]?\d:[0-5]\d" title="Minutos e segundos, como 45:32, ou com horas, como 1:05:20">
-          </div>
-        </div>
 
-        <div class="callout callout_attention" id="distance_callout" hidden>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
-          <p>
-            <strong id="distance_callout_title"></strong>
-            Quer corrigir a distância ou o tamanho da piscina?
-            <button type="button" class="link_button" id="fix_distance">Corrigir</button>
-            ·
-            <button type="button" class="link_button" id="keep_distance">Está certo, manter</button>
-          </p>
-        </div>
-
-        <div>
-          <span class="field_label" id="stroke_label">Estilo</span>
-          <div class="chip_group" role="group" aria-labelledby="stroke_label" id="stroke_selector">
-            <button type="button" class="chip chip_selected" aria-pressed="true" data-value="freestyle">Crawl</button>
-            <button type="button" class="chip" aria-pressed="false" data-value="backstroke">Costas</button>
-            <button type="button" class="chip" aria-pressed="false" data-value="breaststroke">Peito</button>
-            <button type="button" class="chip" aria-pressed="false" data-value="butterfly">Borboleta</button>
-            <button type="button" class="chip" aria-pressed="false" data-value="drill">Educativo</button>
-            <button type="button" class="chip" aria-pressed="false" data-value="mixed">Misto</button>
+          <div class="callout callout_attention" id="distance_callout" hidden>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            <p>
+              <strong id="distance_callout_title"></strong>
+              Quer corrigir a distância ou o tamanho da piscina?
+              <button type="button" class="link_button" id="fix_distance">Corrigir</button>
+              ·
+              <button type="button" class="link_button" id="keep_distance">Está certo, manter</button>
+            </p>
           </div>
-        </div>
+
+          <div>
+            <span class="field_label" id="stroke_label">Estilo</span>
+            <div class="chip_group" role="group" aria-labelledby="stroke_label" id="stroke_selector">
+              <button type="button" class="chip chip_selected" aria-pressed="true" data-value="freestyle">Crawl</button>
+              <button type="button" class="chip" aria-pressed="false" data-value="backstroke">Costas</button>
+              <button type="button" class="chip" aria-pressed="false" data-value="breaststroke">Peito</button>
+              <button type="button" class="chip" aria-pressed="false" data-value="butterfly">Borboleta</button>
+              <button type="button" class="chip" aria-pressed="false" data-value="drill">Educativo</button>
+              <button type="button" class="chip" aria-pressed="false" data-value="mixed">Misto</button>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Campos do modo por séries: uma set_row por série. Começa
+             desligado (disabled): o navegador não confere nem envia
+             campos de um fieldset desligado. -->
+        <fieldset class="mode_fields" id="sets_fields" hidden disabled>
+          <div class="set_group">
+            <span class="field_label set_group_label">Séries</span>
+            <div class="set_list" id="set_list"></div>
+            <button type="button" class="button button_secondary set_add_button" id="add_set">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              Adicionar série
+            </button>
+          </div>
+        </fieldset>
 
         <div>
           <span class="field_label" id="effort_label">Esforço do treino</span>
@@ -123,6 +147,35 @@
           <button type="button" class="button button_secondary" id="cancel_workout">Cancelar</button>
         </div>
       </form>
+
+      <!-- Molde de uma set_row. O <template> não aparece na tela: o
+           js/log_workout.js copia o conteúdo dele a cada série nova. -->
+      <template id="set_row_template">
+        <div class="set_row">
+          <div>
+            <label class="field_label" data-label-for="stroke">Estilo</label>
+            <select class="field" data-field="stroke">
+              <option value="freestyle">Crawl</option>
+              <option value="backstroke">Costas</option>
+              <option value="breaststroke">Peito</option>
+              <option value="butterfly">Borboleta</option>
+              <option value="drill">Educativo</option>
+              <option value="mixed">Misto</option>
+            </select>
+          </div>
+          <div>
+            <label class="field_label" data-label-for="distance">Distância (m)</label>
+            <input class="field" data-field="distance" type="text" inputmode="numeric" pattern="[1-9][0-9]*" title="A distância em metros, como 400" required>
+          </div>
+          <div>
+            <label class="field_label" data-label-for="time">Tempo</label>
+            <input class="field" data-field="time" type="text" placeholder="mm:ss" pattern="[0-9]{1,3}:[0-5][0-9]" title="Minutos e segundos, como 07:30">
+          </div>
+          <button type="button" class="button button_secondary button_icon" data-action="remove">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          </button>
+        </div>
+      </template>
     </main>
 
     <!-- screen_05_calendar. O mês e o painel do dia entram no passo 7.5. -->
