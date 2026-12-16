@@ -89,6 +89,7 @@ raia_front/
 ├── js/                        scripts, nas camadas da Arquitetura
 ├── images/raia_symbol.svg     símbolo da Raia
 ├── .github/workflows/ci.yml   pipeline: ESLint nos scripts
+├── CHANGELOG.md               mudanças de cada versão
 └── eslint.config.mjs          regras do ESLint
 ```
 
