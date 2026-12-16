@@ -1,0 +1,30 @@
+# Confere o JavaScript do front a cada pull request e a cada mudança
+# na main. O front não tem Node.js nem package.json: o Node.js existe
+# só aqui, na máquina do GitHub.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# O pipeline só precisa ler o código, nunca alterar o repositório.
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      # Baixa o código do repositório para o runner.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      # Instala o Node.js, que o ESLint precisa para rodar.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: "22"
+
+      # Baixa a versão exata do ESLint e confere os scripts da pasta js.
+      # As regras estão no eslint.config.mjs. O npx não deixa nada no
+      # repositório.
+      - run: npx --yes eslint@10.1.0 js
