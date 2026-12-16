@@ -92,18 +92,3 @@ raia_front/
 ├── CHANGELOG.md               mudanças de cada versão
 └── eslint.config.mjs          regras do ESLint
 ```
-
-## Decisões
-
-| # | Decisão | Alternativa | Motivo |
-| --- | --- | --- | --- |
-| 1 | Cores, fontes e espaços só por tokens, em `tokens.css` | Valores escritos em cada regra do CSS | Mudar uma cor num lugar só |
-| 2 | Menu só com as telas desta versão | Itens desativados para telas futuras | Não prometer o que o app não faz |
-| 3 | Editar e excluir no painel do dia do Calendário | Botões no Início | O treino é encontrado pela data |
-| 4 | Início só conta e soma o que a lista de treinos traz | Rota de resumo na API | Nenhuma regra nova na API nesta versão |
-| 5 | Aviso de erro com "Tentar de novo" e `GET /health` a cada tela | Um aviso diferente em cada tela | Uma mensagem só, e a API conferida antes de cada tela |
-| 6 | Registrar sem mostrar valores calculados, com piscina de 25 ou 50 m | Calcular comprimentos e ritmo no front | Os cálculos ficam só na API |
-| 7 | Calendário só na visão de mês, abrindo em hoje | Visões de semana, trimestre e ano | O mês basta para registrar e editar |
-| 8 | Um formulário para os modos total e por séries | Dois formulários | Data, piscina e esforço escritos uma vez |
-| 9 | ESLint só no GitHub Actions, sem `package.json` | Node.js no computador | O front segue só com HTML, CSS e JS |
-| 10 | Estado das opções só no `aria-pressed` | Uma classe de selecionado | O estado fica num lugar só |
